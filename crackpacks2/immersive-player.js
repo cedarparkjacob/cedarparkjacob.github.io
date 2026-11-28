@@ -195,7 +195,7 @@ pi('Pause').addEventListener('click',togglePause);pi('Exit').addEventListener('c
 pi('Tap').addEventListener('click',()=>{const p=pi('Player');if(p.classList.contains('controls-visible')){p.classList.remove('controls-visible');clearTimeout(controlsTimer)}else showControls()});
 pi('Player').addEventListener('click',e=>{if(e.target.closest('.player-actions'))clearTimeout(controlsTimer)});
 document.addEventListener('keydown',e=>{if(!pi('Player').classList.contains('show'))return;if(e.key==='Escape')exitPlayer();if(e.code==='Space'){e.preventDefault();togglePause()}});
-function cardFromTarget(target){const el=target.closest('.pull[data-card-id],.cp-card[data-card-id]');if(!el)return null;const id=el.dataset.cardId,c=getCard(id);return c&&isImmersive(c)?{el,c,id}:null}
+function cardFromTarget(target){const el=target.closest('.pull[data-card-id],.cp-card[data-card-id],.opening-card[data-card-id]');if(!el)return null;const id=el.dataset.cardId,c=getCard(id);return c&&isImmersive(c)?{el,c,id}:null}
 document.addEventListener('pointerdown',e=>{
  const hit=cardFromTarget(e.target);if(!hit)return;
  if(e.target.closest('button,input,select,a'))return;
@@ -211,8 +211,8 @@ document.addEventListener('pointerup',e=>{
  openCard(h.c);
 });
 document.addEventListener('pointercancel',e=>{if(holdState&&e.pointerId===holdState.pointerId)clearHold()});
-document.addEventListener('contextmenu',e=>{if(cardFromTarget(e.target))e.preventDefault()});
-document.addEventListener('dragstart',e=>{if(cardFromTarget(e.target))e.preventDefault()});
-document.addEventListener('selectstart',e=>{if(cardFromTarget(e.target))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(cardFromTarget(e.target)||e.target.closest('#stage'))e.preventDefault()},true);
+document.addEventListener('dragstart',e=>{if(cardFromTarget(e.target)||e.target.closest('#stage'))e.preventDefault()},true);
+document.addEventListener('selectstart',e=>{if(cardFromTarget(e.target)||e.target.closest('#stage'))e.preventDefault()},true);
 
 })();
