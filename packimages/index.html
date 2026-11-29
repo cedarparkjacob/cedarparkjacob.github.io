@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>Pack Image Lab — POCKETDEX</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2c;--line:#293954;--text:#eef2ff;--muted:#9aa9c1;--cyan:#5ee7ed;--purple:#9b7cff;--green:#65d6a4;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365b 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:64px;padding:0 clamp(15px,4vw,48px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#090d18dd;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}
+a{color:var(--cyan);text-decoration:none}.brand{font-weight:900;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em}
+main{width:min(1280px,calc(100% - 28px));margin:30px auto 70px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:800}
+h1{font-size:clamp(32px,5vw,52px);line-height:1;margin:9px 0 12px;letter-spacing:-.05em}h1 span{color:var(--purple)}.intro{color:var(--muted);max-width:750px;margin:0 0 24px}
+.panel{background:#111a2cdd;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.controls{display:grid;grid-template-columns:1fr 1.5fr auto;gap:12px;align-items:end}.field label{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-bottom:6px}.field select,button{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#090d18;color:var(--text);font:inherit}.field select{min-height:44px}button{cursor:pointer;font-weight:800;background:linear-gradient(120deg,#6538a7,#087e91);border:0}
+.summary{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}.summary b{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.test{border:1px solid var(--line);border-radius:14px;background:#111a2c;overflow:hidden;min-width:0}.testhead{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.testhead strong{font-size:13px}.tag{font-size:9px;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+.preview{height:350px;display:grid;place-items:center;background:radial-gradient(ellipse,#243554,#0b1322 75%);padding:12px;position:relative}.preview img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}.placeholder{color:var(--muted);font-size:12px;text-align:center}.details{padding:11px 14px;font-size:10px;color:var(--muted);overflow-wrap:anywhere;min-height:66px}.state{font-weight:800;margin-bottom:4px}.ok{color:var(--green)}.bad{color:var(--red)}.pending{color:#f5c86b}
+@media(max-width:680px){.controls{grid-template-columns:1fr}.preview{height:300px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">POCKETDEX<small>PACK IMAGE LAB</small></a><a href="/crackpacks2/">← Crack Packs 2</a></header>
+<main>
+<div class="eyebrow">IMAGE SOURCE DIAGNOSTICS</div>
+<h1>Pack <span>Image Lab.</span></h1>
+<p class="intro">Choose an expansion and booster. The five panels load the exact same Bulbagarden pack image using different URL and loading strategies, side by side. Each panel reports whether the image loaded, its natural dimensions, and the source URL used.</p>
+<section class="panel">
+<div class="controls">
+<div class="field"><label for="setSelect">EXPANSION</label><select id="setSelect"></select></div>
+<div class="field"><label for="packSelect">BOOSTER PACK</label><select id="packSelect"></select></div>
+<button id="reload">Run all five tests</button>
+</div>
+<div class="summary"><span>Filename: <b id="filename">—</b></span><span>Loaded: <b id="loaded">0 / 5</b></span></div>
+</section>
+<section class="grid" id="tests">
+<article class="test" data-method="filepath"><div class="testhead"><strong>1. Special:FilePath</strong><span class="tag">Direct image URL</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
+<article class="test" data-method="redirect"><div class="testhead"><strong>2. Special:Redirect/file</strong><span class="tag">Direct redirect URL</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
+<article class="test" data-method="api-full"><div class="testhead"><strong>3. MediaWiki API → original URL</strong><span class="tag">API URL resolution</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
+<article class="test" data-method="api-thumb"><div class="testhead"><strong>4. MediaWiki API → thumbnail</strong><span class="tag">API thumbnail URL</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
+<article class="test" data-method="blob"><div class="testhead"><strong>5. API URL → fetch → Blob</strong><span class="tag">Fetch + object URL</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
+</section>
+</main>
+<script>
+const PACKS={
+ A1:[['Charizard','A1_Booster_Charizard_EN.png'],['Mewtwo','A1_Booster_Mewtwo_EN.png'],['Pikachu','A1_Booster_Pikachu_EN.png']],
+ A1a:[['Mythical Island','A1a_Booster_EN.png']],
+ A2:[['Dialga','A2_Booster_Dialga_EN.png'],['Palkia','A2_Booster_Palkia_EN.png']],
+ A2a:[['Triumphant Light','A2a_Booster_EN.png']],A2b:[['Shining Revelry','A2b_Booster_EN.png']],
+ A3:[['Lunala','A3_Booster_Lunala_EN.png'],['Solgaleo','A3_Booster_Solgaleo_EN.png']],
+ A3a:[['Extradimensional Crisis','A3a_Booster_EN.png']],A3b:[['Eevee Grove','A3b_Booster_EN.png']],
+ A4:[['Ho-Oh','A4_Booster_Ho-Oh_EN.png'],['Lugia','A4_Booster_Lugia_EN.png']],
+ A4a:[['Wisdom of Sea and Sky','A4a_Booster_EN.png']],A4b:[['Secluded Springs','A4b_Booster_EN.png']],
+ B1:[['Mega Altaria','B1_Booster_Mega_Altaria_EN.png'],['Mega Blaziken','B1_Booster_Mega_Blaziken_EN.png'],['Mega Gyarados','B1_Booster_Mega_Gyarados_EN.png']],
+ B1a:[['Crimson Blaze','B1a_Booster_EN.png']],B2:[['Fantastical Parade','B2_Booster_EN.png']],
+ B2a:[['Paldean Wonders','B2a_Booster_EN.png']],B2b:[['Deluxe Pack ex','B2b_Booster_EN.png']],
+ B3:[['Mega Shine','B3_Booster_EN.png']],B3a:[['Pulse of the Heart','B3a_Booster_EN.png']],B3b:[['Celebration Bloom','B3b_Booster_EN.png']],
+ B4:[['Aura of the Firmament','B4_Booster_EN.png']],B4a:[['Radiant Genes','B4a_Booster_EN.png']],B4b:[['Eternal Shadow','B4b_Booster_EN.png']]
+};
+const $=s=>document.querySelector(s), api='https://archives.bulbagarden.net/w/api.php';
+const setSelect=$('#setSelect'),packSelect=$('#packSelect');
+Object.keys(PACKS).forEach(code=>setSelect.add(new Option(code,code)));
+function current(){return PACKS[setSelect.value][Number(packSelect.value)||0][1]}
+function updatePacks(){packSelect.innerHTML='';PACKS[setSelect.value].forEach(([name,file],i)=>packSelect.add(new Option(name,i)));runTests()}
+function apiInfo(file,thumb=false){
+ const q=new URLSearchParams({action:'query',format:'json',prop:'imageinfo',iiprop:'url',titles:'File:'+file,origin:'*'});
+ if(thumb)q.set('iiurlwidth','600');
+ return fetch(api+'?'+q).then(r=>{if(!r.ok)throw Error('API HTTP '+r.status);return r.json()}).then(j=>{
+  const pages=j?.query?.pages||{},page=Object.values(pages)[0],info=page?.imageinfo?.[0];
+  if(!info)throw Error('API returned no imageinfo ('+(page?.missing!==undefined?'file not found':'unknown response')+')');
+  return thumb?(info.thumburl||info.url):info.url;
+ });
+}
+function setStatus(card,state,message,url){
+ const d=card.querySelector('.details');d.innerHTML='';
+ const s=document.createElement('div');s.className='state '+(state==='LOADED'?'ok':state==='FAILED'?'bad':'pending');s.textContent=state;d.append(s);
+ const m=document.createElement('div');m.textContent=message;d.append(m);
+ if(url){const u=document.createElement('div');u.textContent=url;d.append(u)}
+}
+function showImage(card,url,cleanup){
+ const preview=card.querySelector('.preview');preview.innerHTML='';
+ const img=new Image();img.alt='Bulbagarden booster pack artwork';img.onload=()=>{
+  preview.append(img);setStatus(card,'LOADED',img.naturalWidth+' × '+img.naturalHeight+' pixels',url);
+  card.dataset.loaded='1';updateCount();
+ };img.onerror=()=>{preview.innerHTML='<div class="placeholder">Image failed to load</div>';setStatus(card,'FAILED','Browser could not load this image URL.',url);card.dataset.loaded='0';updateCount();if(cleanup)cleanup()};
+ img.src=url;
+}
+function updateCount(){const n=[...document.querySelectorAll('.test')].filter(x=>x.dataset.loaded==='1').length;$('#loaded').textContent=n+' / 5'}
+async function runTests(){
+ const file=current(),encoded=encodeURIComponent(file),cards=[...document.querySelectorAll('.test')];
+ $('#filename').textContent=file;$('#loaded').textContent='0 / 5';
+ cards.forEach(card=>{card.dataset.loaded='0';card.querySelector('.preview').innerHTML='<div class="placeholder">Loading…</div>';setStatus(card,'TESTING','Starting image request…','')});
+ const filepath='https://archives.bulbagarden.net/wiki/Special:FilePath/'+encoded;
+ const redirect='https://archives.bulbagarden.net/wiki/Special:Redirect/file/'+encoded;
+ showImage(cards[0],filepath);showImage(cards[1],redirect);
+ (async()=>{try{const url=await apiInfo(file,false);showImage(cards[2],url)}catch(e){setStatus(cards[2],'FAILED',String(e),'API request: '+api)}})();
+ (async()=>{try{const url=await apiInfo(file,true);showImage(cards[3],url)}catch(e){setStatus(cards[3],'FAILED',String(e),'API thumbnail request: '+api)}})();
+ (async()=>{let objectUrl='';try{const url=await apiInfo(file,false);const response=await fetch(url,{mode:'cors'});if(!response.ok)throw Error('Image fetch HTTP '+response.status);const blob=await response.blob();objectUrl=URL.createObjectURL(blob);showImage(cards[4],objectUrl,()=>URL.revokeObjectURL(objectUrl));setStatus(cards[4],'TESTING','Fetched '+blob.type+' · '+blob.size+' bytes',url)}catch(e){setStatus(cards[4],'FAILED',String(e),'API URL then fetch(blob)')}})();
+}
+setSelect.addEventListener('change',updatePacks);packSelect.addEventListener('change',runTests);$('#reload').addEventListener('click',runTests);
+updatePacks();
+</script>
+</body></html>
