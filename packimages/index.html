@@ -95,7 +95,7 @@ function showImage(card,url,cleanup){
  };img.onerror=()=>{preview.innerHTML='<div class="placeholder">Image failed to load</div>';setStatus(card,'FAILED','Browser could not load this image URL.',url);card.dataset.loaded='0';updateCount();if(cleanup)cleanup()};
  img.src=url;
 }
-function updateCount(){const n=[...document.querySelectorAll('.test')].filter(x=>x.dataset.loaded==='1').length;$('#loaded').textContent=n+' / 5'}
+function updateCount(){const n=[...document.querySelectorAll('#tests .test')].filter(x=>x.dataset.loaded==='1').length;$('#loaded').textContent=n+' / 5'}
 async function runTests(){
  const file=current(),encoded=encodeURIComponent(file),cards=[...document.querySelectorAll('.test')];
  $('#filename').textContent=file;$('#loaded').textContent='0 / 5';
