@@ -127,15 +127,17 @@ const POCKET_PACK_FILES={
  C1:[['mega mewtwo','C1_Booster_Mega_Mewtwo_X.png'],['pikachu','C1_Booster_Pikachu.png']]
 };
 const DEFAULT_PACK_ART='https://archives.bulbagarden.net/media/upload/4/4c/Base_Set_Booster_Charizard_Unlimited.jpg';
-function packFileUrl(file){return 'https://archives.bulbagarden.net/wiki/Special:FilePath/'+encodeURIComponent(file)}
+function packFileUrl(file){return 'https://archives.bulbagarden.net/wiki/Special:Redirect/file/'+encodeURIComponent(file)}
+function normalizePackName(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function updatePackArt(){
- const code=$('#setSelect')?.value,selected=String($('#packSelect')?.value||'').toLowerCase(),choices=POCKET_PACK_FILES[code]||[];
- let match=choices.find(([key])=>key&&selected.includes(key));
- if(!match)match=choices[0];
- const src=match?packFileUrl(match[1]):DEFAULT_PACK_ART,img=$('#pack .pack-art'),top=$('#pack .pack-fizzle-top');
+ const code=String($('#setSelect')?.value||'').trim(),selected=normalizePackName($('#packSelect')?.value),choices=POCKET_PACK_FILES[code]||[];
+ let match=selected?choices.find(([key])=>key&&selected.includes(normalizePackName(key))):null;
+ if(!match)match=choices[0]||null;
+ const img=$('#pack .pack-art'),top=$('#pack .pack-fizzle-top');
  if(!img||!top)return;
- img.onerror=()=>{img.onerror=null;img.src=DEFAULT_PACK_ART};
- top.onerror=()=>{top.onerror=null;top.src=DEFAULT_PACK_ART};
+ const src=match?packFileUrl(match[1]):DEFAULT_PACK_ART;
+ const failed=()=>{if(match){img.onerror=null;top.onerror=null;img.src=DEFAULT_PACK_ART;top.src=DEFAULT_PACK_ART;}};
+ img.onerror=failed;top.onerror=failed;
  img.src=src;top.src=src;img.alt=(match?.[1]||'Pokémon TCG Pocket')+' booster pack';
 }
 const BASE_PACK_ARTS=["https://archives.bulbagarden.net/media/upload/4/4c/Base_Set_Booster_Charizard_Unlimited.jpg","https://archives.bulbagarden.net/media/upload/9/91/Base_Set_Booster_Blastoise_Unlimited.jpg","https://archives.bulbagarden.net/media/upload/5/50/Base_Set_Booster_Venusaur_Unlimited.jpg"];let currentBasePackArt=0;function setBasePackArt(index){currentBasePackArt=index;const src=BASE_PACK_ARTS[index],img=$('#pack .pack-art'),top=$('#pack .pack-fizzle-top');img.onerror=()=>{img.onerror=null;img.src=BASE_PACK_ARTS[0]};top.onerror=()=>{top.onerror=null;top.src=BASE_PACK_ARTS[0]};img.src=src;top.src=src;img.alt=['Charizard','Blastoise','Venusaur'][index]+' Base Set booster pack'}function shuffleBasePackArt(){let next=currentBasePackArt;while(next===currentBasePackArt)next=Math.floor(Math.random()*BASE_PACK_ARTS.length);setBasePackArt(next)}
