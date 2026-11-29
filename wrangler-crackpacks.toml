@@ -1,0 +1,7 @@
+name = "crackpacks-b2"
+main = "workers/crackpacks-b2.js"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+[vars]
+B2_BUCKET_NAME = "crackpacks"
