@@ -149,7 +149,6 @@ async function handle(request, env) {
         Authorization: uploadInfo.authorizationToken,
         "X-Bz-File-Name": encodeURIComponent(name),
         "Content-Type": file.type || "b2/x-auto",
-        "Content-Length": String(file.size),
         "X-Bz-Content-Sha1": sha1
       },
       body: bytes
