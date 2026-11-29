@@ -40,6 +40,16 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1;margin:9px 0 12px;letter-spacing
 <article class="test" data-method="api-thumb"><div class="testhead"><strong>4. MediaWiki API → thumbnail</strong><span class="tag">API thumbnail URL</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
 <article class="test" data-method="blob"><div class="testhead"><strong>5. API URL → fetch → Blob</strong><span class="tag">Fetch + object URL</span></div><div class="preview"><div class="placeholder">Waiting to test…</div></div><div class="details"></div></article>
 </section>
+<section class="panel" style="margin-top:18px">
+<div class="eyebrow">CONTROL COMPARISON</div>
+<h2 style="margin:6px 0 4px;font-size:20px">Known working Crack Packs 2 URLs</h2>
+<p class="intro" style="margin-bottom:14px">These use the exact same Special:Redirect/file method as Crack Packs 2. Comparing them against the selected filename helps distinguish a bad filename/file from a general host or browser problem.</p>
+<div class="grid" id="controls">
+<article class="test" data-control="A1_Booster_Pikachu_EN.png"><div class="testhead"><strong>A1 · Pikachu</strong><span class="tag">Known-good reference</span></div><div class="preview"><div class="placeholder">Checking…</div></div><div class="details"></div></article>
+<article class="test" data-control="A2_Booster_Dialga_EN.png"><div class="testhead"><strong>A2 · Dialga</strong><span class="tag">Known-good reference</span></div><div class="preview"><div class="placeholder">Checking…</div></div><div class="details"></div></article>
+<article class="test" data-control="selected"><div class="testhead"><strong>Selected booster</strong><span class="tag">Same direct method</span></div><div class="preview"><div class="placeholder">Checking…</div></div><div class="details"></div></article>
+</div>
+</section>
 </main>
 <script>
 const PACKS={
@@ -97,6 +107,21 @@ async function runTests(){
  (async()=>{try{const url=await apiInfo(file,true);showImage(cards[3],url)}catch(e){setStatus(cards[3],'FAILED',String(e),'API thumbnail request: '+api)}})();
  (async()=>{let objectUrl='';try{const url=await apiInfo(file,false);const response=await fetch(url,{mode:'cors'});if(!response.ok)throw Error('Image fetch HTTP '+response.status);const blob=await response.blob();objectUrl=URL.createObjectURL(blob);showImage(cards[4],objectUrl,()=>URL.revokeObjectURL(objectUrl));setStatus(cards[4],'TESTING','Fetched '+blob.type+' · '+blob.size+' bytes',url)}catch(e){setStatus(cards[4],'FAILED',String(e),'API URL then fetch(blob)')}})();
 }
+function runControlChecks(){
+ const cards=[...document.querySelectorAll('#controls .test')];
+ cards.forEach(card=>{
+  const file=card.dataset.control==='selected'?current():card.dataset.control;
+  const url='https://archives.bulbagarden.net/wiki/Special:Redirect/file/'+encodeURIComponent(file);
+  card.querySelector('.preview').innerHTML='<div class="placeholder">Loading '+file+'…</div>';
+  card.dataset.loaded='0';
+  const img=new Image();img.alt=file;
+  img.onload=()=>{card.querySelector('.preview').replaceChildren(img);card.dataset.loaded='1';setStatus(card,'LOADED',img.naturalWidth+' × '+img.naturalHeight+' pixels',url)};
+  img.onerror=()=>{card.querySelector('.preview').innerHTML='<div class="placeholder">Image failed to load</div>';setStatus(card,'FAILED','Browser could not load this reference URL.',url)};
+  img.src=url;
+ });
+}
+const originalRunTests=runTests;
+runTests=function(){originalRunTests();runControlChecks()};
 setSelect.addEventListener('change',updatePacks);packSelect.addEventListener('change',runTests);$('#reload').addEventListener('click',runTests);
 updatePacks();
 </script>
