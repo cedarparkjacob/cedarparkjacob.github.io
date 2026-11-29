@@ -83,7 +83,7 @@ function load(){try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v
 function save(){localStorage.setItem(STORE,JSON.stringify(state));updateTop()}
 function rarity(c){return String(c.rarity_name||c.rarity||'').toLowerCase().replace(/[_-]/g,' ').trim()}
 function group(c){const r=rarity(c),code=String(c.rarity||'').trim().toUpperCase(),symbols=r.replace(/\s/g,'');const exact={C:'d1',U:'d2',R:'d3',RR:'d4',AR:'star1',SR:'star2',SAR:'star2',IM:'star3',S:'shiny1',SSR:'shiny2',UR:'crown'};
- if(/^(◇|◊|♢|♦|◆){4}$/.test(symbols))return'd4';if(/^(◇|◊|♢){3}$/.test(symbols))return'd3';if(/^(◇|◊|♢){2}$/.test(symbols))return'd2';if(/^(◇|◊|♢)$/.test(symbols))return'd1';
+ if(/^(◇|◊|♢|♦|◆){4}$/.test(symbols))return'd4';if(/^(◇|◊|♢|♦|◆){3}$/.test(symbols))return'd3';if(/^(◇|◊|♢|♦|◆){2}$/.test(symbols))return'd2';if(/^(◇|◊|♢|♦|◆)$/.test(symbols))return'd1';
  if(/crown/.test(r))return'crown';
  if(/shiny super|double shiny|two shiny|shiny.*(2|two)/.test(r))return'shiny2';if(/shiny/.test(r))return'shiny1';
  if(/immersive|three star|three-star|★★★|☆☆☆|3 star/.test(r))return'star3';
