@@ -83,16 +83,16 @@ function load(){try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v
 function save(){localStorage.setItem(STORE,JSON.stringify(state));updateTop()}
 function rarity(c){return String(c.rarity_name||c.rarity||'').toLowerCase().replace(/[_-]/g,' ').trim()}
 function group(c){const r=rarity(c),code=String(c.rarity||'').trim().toUpperCase(),symbols=r.replace(/\s/g,'');const exact={C:'d1',U:'d2',R:'d3',RR:'d4',AR:'star1',SR:'star2',SAR:'star2',IM:'star3',S:'shiny1',SSR:'shiny2',UR:'crown'};
- if(/^(◇|◊|♢){4}$/.test(symbols))return'd4';if(/^(◇|◊|♢){3}$/.test(symbols))return'd3';if(/^(◇|◊|♢){2}$/.test(symbols))return'd2';if(/^(◇|◊|♢)$/.test(symbols))return'd1';
+ if(/^(◇|◊|♢|♦|◆){4}$/.test(symbols))return'd4';if(/^(◇|◊|♢){3}$/.test(symbols))return'd3';if(/^(◇|◊|♢){2}$/.test(symbols))return'd2';if(/^(◇|◊|♢)$/.test(symbols))return'd1';
  if(/crown/.test(r))return'crown';
  if(/shiny super|double shiny|two shiny|shiny.*(2|two)/.test(r))return'shiny2';if(/shiny/.test(r))return'shiny1';
  if(/immersive|three star|three-star|★★★|☆☆☆|3 star/.test(r))return'star3';
  if(/special art|super rare|two star|two-star|★★|☆☆|2 star/.test(r))return'star2';
  if(/art rare|one star|one-star|★|☆|1 star/.test(r))return'star1';
- if(/double rare|four diamond|★★★★|◇◇◇◇|◊◊◊◊|♢♢♢♢|4 diamond/.test(r))return'd4';
+ if(/double rare|four diamond|★★★★|◇◇◇◇|◊◊◊◊|♢♢♢♢|♦♦♦♦|◆◆◆◆|4 diamond/.test(r))return'd4';
  if(/^rare$/.test(r)||/three diamond|3 diamond/.test(r))return'd3';
  if(/uncommon|two diamond|2 diamond/.test(r))return'd2';
- if(/common|one diamond|◇|◊|♢|1 diamond/.test(r))return'd1';
+ if(/common|one diamond|◇|◊|♢|♦|◆|1 diamond/.test(r))return'd1';
  return exact[code]||'other'}
 function setCode(s){return String(s.code||'')}
 function setName(s){return s.name||s.code}
