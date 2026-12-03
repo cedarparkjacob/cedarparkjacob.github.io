@@ -1,11 +1,151 @@
-<!-- Published from cedarparkjacob/Charity. Keep the source project in that repository. -->
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=https://raw.githack.com/cedarparkjacob/Charity/main/index.html">
-<title>Charity</title>
-<style>body{font:16px system-ui,sans-serif;background:#f7f7f1;color:#18332d;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#1f6652}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102c27">
+  <meta name="description" content="Discover established charitable organizations and find a cause you care about.">
+  <title>Charity — Make giving easier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#18332d;--muted:#64756e;--paper:#f7f7f1;--card:#fff;--green:#1f6652;--lime:#d7ed9a;--line:#e5e9df;--gold:#e6b75b}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}
+    a{color:inherit}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+    .top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.04em;font-size:21px}.mark{width:34px;height:34px;border-radius:12px;background:var(--green);color:white;display:grid;place-items:center;font-size:20px}
+    .topnote{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+    .hero{padding:76px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:9px}
+    .dot{width:8px;height:8px;background:#85a94c;border-radius:50%}
+    h1{font:clamp(48px,6vw,76px)/.99 "DM Serif Display",serif;letter-spacing:-.045em;margin:20px 0}
+    h1 em{color:var(--green);font-style:normal}
+    .lead{font-size:18px;line-height:1.7;color:var(--muted);max-width:590px;margin:0 0 28px}
+    .cta{display:inline-flex;align-items:center;gap:12px;background:var(--green);color:white;text-decoration:none;padding:14px 20px;border-radius:9px;font-weight:700;transition:.2s}
+    .cta:hover{background:#174d3e;transform:translateY(-2px)}
+    .hero-art{min-height:330px;border-radius:24px;background:#e8efdc;position:relative;overflow:hidden;display:grid;place-items:center}
+    .sun{position:absolute;width:190px;height:190px;border-radius:50%;background:#e9c66e;right:13%;top:10%;opacity:.95}
+    .hill{position:absolute;bottom:-70px;width:120%;height:230px;border-radius:50% 50% 0 0;background:#9dbb83;transform:rotate(-9deg)}
+    .hill.two{bottom:-115px;left:-15%;background:#527f65;transform:rotate(9deg)}
+    .art-label{position:relative;z-index:2;background:#fffdf2d9;border:1px solid #fff;padding:16px 20px;border-radius:14px;box-shadow:0 12px 35px #244b3020;font-weight:800;font-size:15px;letter-spacing:-.02em}
+    .art-label span{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:5px}
+    .section{padding:22px 0 76px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}
+    h2{font:38px/1.1 "DM Serif Display",serif;letter-spacing:-.03em;margin:8px 0}
+    .sub{color:var(--muted);margin:0;line-height:1.6}
+    .count{font-size:13px;color:var(--muted);white-space:nowrap}
+    .tools{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 18px}
+    .search{flex:1 1 280px;position:relative}.search input{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:white;padding:0 16px 0 44px;font:inherit;color:var(--ink);outline:none}
+    .search input:focus{border-color:var(--green);box-shadow:0 0 0 3px #1f665218}.search span{position:absolute;left:15px;top:12px;color:var(--muted);font-size:19px}
+    .sort{height:48px;border:1px solid var(--line);border-radius:10px;background:white;padding:0 14px;color:var(--ink);font:inherit}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px}
+    .filter{border:1px solid var(--line);border-radius:999px;background:transparent;padding:9px 14px;font:600 13px "DM Sans";color:var(--muted);cursor:pointer;transition:.15s}
+    .filter:hover,.filter.active{background:var(--green);border-color:var(--green);color:white}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;display:flex;flex-direction:column;min-height:245px;transition:.2s}
+    .card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #173b2810;border-color:#cdd9c9}
+    .card-top{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+    .org-icon{width:46px;height:46px;flex:0 0 46px;border-radius:13px;background:#edf2e8;display:grid;place-items:center;font-size:23px}
+    .category{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:800;margin-bottom:4px}
+    h3{font-size:17px;letter-spacing:-.025em;margin:0;line-height:1.25}
+    .desc{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px}
+    .card-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .external{font-size:12px;color:var(--muted)}.donate{background:#edf3e9;color:var(--green);border:0;border-radius:8px;padding:10px 13px;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+    .donate:hover{background:var(--lime)}
+    .empty{display:none;text-align:center;padding:55px 20px;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:15px}
+    .honor{margin:0 0 76px;background:#173b32;color:white;border-radius:22px;padding:38px 42px;display:grid;grid-template-columns:1fr auto;gap:25px;align-items:center}
+    .honor h2{color:white;margin:8px 0 10px}.honor p{color:#d0ded5;line-height:1.65;margin:0;max-width:680px}.honor .eyebrow{color:var(--lime)}
+    .soon{background:var(--lime);color:#18332d;border-radius:9px;padding:13px 17px;font-size:12px;font-weight:800;white-space:nowrap}
+    footer{border-top:1px solid var(--line);padding:23px 0 35px;display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;gap:30px;padding:55px 0}.hero-art{min-height:250px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.honor{grid-template-columns:1fr}.soon{justify-self:start}}
+    @media(max-width:560px){.wrap{width:min(100% - 28px,1160px)}.top{height:64px}.topnote{font-size:9px}.hero{padding:44px 0 45px}h1{font-size:52px}.lead{font-size:16px}.hero-art{min-height:210px}.section{padding-bottom:48px}.section-head{display:block}h2{font-size:32px}.count{display:block;margin-top:12px}.grid{grid-template-columns:1fr}.card{min-height:0}.honor{padding:27px 23px;margin-bottom:48px}footer{flex-direction:column}}
+  </style>
 </head>
-<body><p>Opening Charity… <a href="https://raw.githack.com/cedarparkjacob/Charity/main/index.html">Continue to Charity</a></p></body>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./" aria-label="Charity home"><span class="mark">✳</span><span>charity</span></a>
+    <span class="topnote">A simpler way to give</span>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> FIND A CAUSE. MAKE A DIFFERENCE.</p>
+        <h1>A little good<br>goes a <em>long way.</em></h1>
+        <p class="lead">Discover organizations working on the causes you care about. Browse by category, learn what they do, and give directly through their official websites.</p>
+        <a class="cta" href="#explore">Explore organizations <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a sunny green landscape">
+        <div class="sun"></div><div class="hill"></div><div class="hill two"></div>
+        <div class="art-label">Small gifts. Real-world good.<span>Start with a cause you care about</span></div>
+      </div>
+    </section>
+    <section class="section" id="explore">
+      <div class="section-head">
+        <div><p class="eyebrow">THE STARTER DIRECTORY</p><h2>Find your cause.</h2><p class="sub">A starting collection of familiar organizations across a range of causes.</p></div>
+        <span class="count" id="count">24 organizations</span>
+      </div>
+      <div class="tools">
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search organizations or causes…" aria-label="Search organizations"></label>
+        <select class="sort" id="sort" aria-label="Sort organizations"><option value="featured">Featured order</option><option value="az">Name A–Z</option></select>
+      </div>
+      <nav class="filters" id="filters" aria-label="Filter by category">
+        <button class="filter active" data-category="All">All causes</button>
+        <button class="filter" data-category="Animals">Animals</button>
+        <button class="filter" data-category="Environment">Environment</button>
+        <button class="filter" data-category="Children & Health">Children & health</button>
+        <button class="filter" data-category="Global Aid">Global aid</button>
+        <button class="filter" data-category="Disaster Relief">Disaster relief</button>
+        <button class="filter" data-category="Hunger & Housing">Hunger & housing</button>
+        <button class="filter" data-category="Education">Education</button>
+      </nav>
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="empty" id="empty">No organizations match that search. Try another name or category.</div>
+    </section>
+    <section class="honor">
+      <div><p class="eyebrow">A DIFFERENT KIND OF GIFT</p><h2>Give in someone's name.</h2><p>Imagine turning a thank-you, a small reward, or a birthday gift into a donation to a cause that matters. That's part of where this project is headed.</p></div>
+      <span class="soon">COMING LATER</span>
+    </section>
+  </main>
+  <footer class="wrap"><span>© 2026 Charity</span><span>Giving should be simple.</span><span>Part of Ludden</span></footer>
+  <script>
+    const organizations = [
+      {name:"World Wildlife Fund (WWF)",category:"Environment",icon:"🐼",description:"Works to conserve nature and reduce the most pressing threats to the diversity of life on Earth.",url:"https://www.worldwildlife.org/pages/ways-to-support-wwf"},
+      {name:"The Nature Conservancy",category:"Environment",icon:"🌿",description:"Protects the lands and waters on which all life depends.",url:"https://www.nature.org/en-us/membership-and-giving/donate-to-our-mission/"},
+      {name:"National Wildlife Federation",category:"Environment",icon:"🦋",description:"Works to protect wildlife, restore habitats, and connect people with nature.",url:"https://www.nwf.org/Donate"},
+      {name:"Oceana",category:"Environment",icon:"🌊",description:"Campaigns to protect and restore the world's oceans.",url:"https://oceana.org/donate/"},
+      {name:"St. Jude Children's Research Hospital",category:"Children & Health",icon:"🎗️",description:"Advances research and treatment for children with cancer and other life-threatening diseases.",url:"https://www.stjude.org/donate"},
+      {name:"Make-A-Wish",category:"Children & Health",icon:"⭐",description:"Creates life-changing wishes for children with critical illnesses.",url:"https://wish.org/donate"},
+      {name:"Children's Miracle Network Hospitals",category:"Children & Health",icon:"🏥",description:"Raises funds for children's hospitals across the United States and Canada.",url:"https://childrensmiraclenetworkhospitals.org/donate/"},
+      {name:"American Cancer Society",category:"Children & Health",icon:"🎗️",description:"Funds cancer research and supports patients, caregivers, and prevention programs.",url:"https://www.cancer.org/donate.html"},
+      {name:"UNICEF USA",category:"Global Aid",icon:"🌍",description:"Supports UNICEF's work for children's health, education, protection, and emergency relief.",url:"https://www.unicefusa.org/ways-help"},
+      {name:"Save the Children",category:"Global Aid",icon:"🧒",description:"Works to ensure children survive, learn, and are protected around the world.",url:"https://www.savethechildren.org/us/ways-to-help"},
+      {name:"Doctors Without Borders",category:"Global Aid",icon:"🩺",description:"Provides independent medical humanitarian assistance to people affected by crises.",url:"https://www.doctorswithoutborders.org/get-involved/ways-to-help"},
+      {name:"International Rescue Committee",category:"Global Aid",icon:"🧭",description:"Helps people affected by humanitarian crises to survive, recover, and rebuild their lives.",url:"https://www.rescue.org/donate"},
+      {name:"American Red Cross",category:"Disaster Relief",icon:"🩹",description:"Provides disaster relief, emergency assistance, and lifesaving services.",url:"https://www.redcross.org/donate/donation.html"},
+      {name:"Direct Relief",category:"Disaster Relief",icon:"🚑",description:"Delivers medical resources to healthcare providers responding to poverty and emergencies.",url:"https://www.directrelief.org/donate/"},
+      {name:"World Central Kitchen",category:"Disaster Relief",icon:"🍲",description:"Provides fresh meals to people impacted by humanitarian, climate, and community crises.",url:"https://wck.org/donate"},
+      {name:"Feeding America",category:"Hunger & Housing",icon:"🥫",description:"A nationwide network of food banks working to help people facing hunger.",url:"https://www.feedingamerica.org/ways-to-give"},
+      {name:"Habitat for Humanity",category:"Hunger & Housing",icon:"🏠",description:"Helps families build and improve places to call home.",url:"https://www.habitat.org/donate"},
+      {name:"The Salvation Army",category:"Hunger & Housing",icon:"❤️",description:"Provides community assistance including food, shelter, and emergency support.",url:"https://www.salvationarmyusa.org/usn/ways-to-give/"},
+      {name:"Covenant House",category:"Hunger & Housing",icon:"🛏️",description:"Provides housing and supportive services to young people facing homelessness.",url:"https://www.covenanthouse.org/donate"},
+      {name:"ASPCA",category:"Animals",icon:"🐾",description:"Works to protect animals from cruelty and improve their lives through advocacy and care.",url:"https://www.aspca.org/donate"},
+      {name:"Best Friends Animal Society",category:"Animals",icon:"🐶",description:"Works to end the killing of dogs and cats in America's shelters.",url:"https://bestfriends.org/donate"},
+      {name:"Humane World for Animals",category:"Animals",icon:"🐱",description:"Works to protect animals through rescue, advocacy, and animal-welfare programs.",url:"https://www.humaneworld.org/en/donate"},
+      {name:"Austin Pets Alive!",category:"Animals",icon:"🐕",description:"An Austin-based nonprofit working to save shelter animals and keep pets with their families.",url:"https://www.austinpetsalive.org/donate"},
+      {name:"DonorsChoose",category:"Education",icon:"📚",description:"Helps public school teachers get classroom projects and resources funded.",url:"https://www.donorschoose.org/donors/search.html"}
+    ];
+    const grid=document.getElementById("grid"),search=document.getElementById("search"),sort=document.getElementById("sort"),count=document.getElementById("count"),empty=document.getElementById("empty");
+    let category="All";
+    function render(){
+      const q=search.value.trim().toLowerCase();
+      let list=organizations.filter(o=>(category==="All"||o.category===category)&&(!q||(o.name+" "+o.category+" "+o.description).toLowerCase().includes(q)));
+      if(sort.value==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
+      count.textContent=list.length+" organization"+(list.length===1?"":"s");
+      empty.style.display=list.length?"none":"block";
+      grid.innerHTML=list.map(o=>'<article class="card"><div class="card-top"><div class="org-icon" aria-hidden="true">'+o.icon+'</div><div><div class="category">'+o.category+'</div><h3>'+o.name+'</h3></div></div><p class="desc">'+o.description+'</p><div class="card-bottom"><span class="external">Official website ↗</span><a class="donate" href="'+o.url+'" target="_blank" rel="noopener noreferrer">Visit to donate ↗</a></div></article>').join("");
+    }
+    document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+    search.addEventListener("input",render);sort.addEventListener("change",render);render();
+  </script>
+</body>
 </html>
