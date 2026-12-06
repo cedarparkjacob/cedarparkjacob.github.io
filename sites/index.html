@@ -76,7 +76,7 @@ function render(){
 }
 async function start(){
  try{
-  const response=await fetch("./sites.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load sites.json");
+  const response=await fetch("https://raw.githubusercontent.com/cedarparkjacob/sites/main/sites.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load sites.json");
   allPages=await response.json();\n  try{const vr=await fetch("./versions.json",{cache:"no-store"});if(vr.ok){const vm=await vr.json();const own=vm.pages?.find(p=>p.id==="sites-directory");const card=allPages.find(p=>p.id==="sites-directory");if(own&&card)card.trackerVersion=own.version;}}catch{}\n  render();
   let finished=0;
   const queue=[...allPages];
