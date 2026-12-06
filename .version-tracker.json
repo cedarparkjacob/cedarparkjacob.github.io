@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "pages": [
+    {
+      "id": "sites-directory",
+      "route": "/sites",
+      "paths": [
+        "sites/**"
+      ]
+    }
+  ]
+}
