@@ -1,0 +1,520 @@
+[
+  {
+    "name": "Ludden",
+    "domain": "ludden.uk",
+    "route": "/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "index.html",
+    "paths": [
+      "index.html"
+    ],
+    "url": "https://ludden.uk/"
+  },
+  {
+    "name": "Game Testing",
+    "domain": "ludden.uk",
+    "route": "/games.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "games.html",
+    "paths": [
+      "games.html"
+    ],
+    "url": "https://ludden.uk/games.html"
+  },
+  {
+    "name": "Data Collection",
+    "domain": "ludden.uk",
+    "route": "/data.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "data.html",
+    "paths": [
+      "data.html"
+    ],
+    "url": "https://ludden.uk/data.html"
+  },
+  {
+    "name": "Nerd Stuff",
+    "domain": "ludden.uk",
+    "route": "/nerd.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "nerd.html",
+    "paths": [
+      "nerd.html"
+    ],
+    "url": "https://ludden.uk/nerd.html"
+  },
+  {
+    "name": "Travel",
+    "domain": "ludden.uk",
+    "route": "/travel/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "travel",
+    "paths": [
+      "travel"
+    ],
+    "url": "https://ludden.uk/travel/"
+  },
+  {
+    "name": "Travel Photos",
+    "domain": "ludden.uk",
+    "route": "/travel/photos.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "travel/photos.html",
+    "paths": [
+      "travel/photos.html"
+    ],
+    "url": "https://ludden.uk/travel/photos.html"
+  },
+  {
+    "name": "Travel Itineraries",
+    "domain": "ludden.uk",
+    "route": "/travel/itineraries.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "travel/itineraries.html",
+    "paths": [
+      "travel/itineraries.html"
+    ],
+    "url": "https://ludden.uk/travel/itineraries.html"
+  },
+  {
+    "name": "Travel Places",
+    "domain": "ludden.uk",
+    "route": "/travel/places.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "travel/places.html",
+    "paths": [
+      "travel/places.html"
+    ],
+    "url": "https://ludden.uk/travel/places.html"
+  },
+  {
+    "name": "Audiobooks",
+    "domain": "ludden.uk",
+    "route": "/audio.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "audio.html",
+    "paths": [
+      "audio.html"
+    ],
+    "url": "https://ludden.uk/audio.html"
+  },
+  {
+    "name": "Audiobook Debug",
+    "domain": "ludden.uk",
+    "route": "/audio-debug.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "audio-debug.html",
+    "paths": [
+      "audio-debug.html"
+    ],
+    "url": "https://ludden.uk/audio-debug.html"
+  },
+  {
+    "name": "Deals",
+    "domain": "ludden.uk",
+    "route": "/deals/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "deals",
+    "paths": [
+      "deals"
+    ],
+    "url": "https://ludden.uk/deals/"
+  },
+  {
+    "name": "Charity",
+    "domain": "ludden.uk",
+    "route": "/charity/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "charity",
+    "paths": [
+      "charity"
+    ],
+    "url": "https://ludden.uk/charity/"
+  },
+  {
+    "name": "Crackpacks (Ludden mirror)",
+    "domain": "ludden.uk",
+    "route": "/crackpacks/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "crackpacks",
+    "paths": [
+      "crackpacks"
+    ],
+    "url": "https://ludden.uk/crackpacks/"
+  },
+  {
+    "name": "Crackpacks 2 (test)",
+    "domain": "ludden.uk",
+    "route": "/crackpacks2/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "crackpacks2",
+    "paths": [
+      "crackpacks2"
+    ],
+    "url": "https://ludden.uk/crackpacks2/"
+  },
+  {
+    "name": "Immersive Cards",
+    "domain": "ludden.uk",
+    "route": "/immersive/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "immersive",
+    "paths": [
+      "immersive"
+    ],
+    "url": "https://ludden.uk/immersive/"
+  },
+  {
+    "name": "Pack Images",
+    "domain": "ludden.uk",
+    "route": "/packimages/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "packimages",
+    "paths": [
+      "packimages"
+    ],
+    "url": "https://ludden.uk/packimages/"
+  },
+  {
+    "name": "Pack Test",
+    "domain": "ludden.uk",
+    "route": "/packtest/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "packtest",
+    "paths": [
+      "packtest"
+    ],
+    "url": "https://ludden.uk/packtest/"
+  },
+  {
+    "name": "Pixelit Test",
+    "domain": "ludden.uk",
+    "route": "/pixelit1/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "pixelit1",
+    "paths": [
+      "pixelit1"
+    ],
+    "url": "https://ludden.uk/pixelit1/"
+  },
+  {
+    "name": "Pokécards Catalog",
+    "domain": "ludden.uk",
+    "route": "/pokecards/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "pokecards",
+    "paths": [
+      "pokecards"
+    ],
+    "url": "https://ludden.uk/pokecards/"
+  },
+  {
+    "name": "Pokémon Test",
+    "domain": "ludden.uk",
+    "route": "/poketest/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "poketest",
+    "paths": [
+      "poketest"
+    ],
+    "url": "https://ludden.uk/poketest/"
+  },
+  {
+    "name": "Mini Games",
+    "domain": "ludden.uk",
+    "route": "/games/minigames/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "games/minigames",
+    "paths": [
+      "games/minigames"
+    ],
+    "url": "https://ludden.uk/games/minigames/"
+  },
+  {
+    "name": "Zero Out Solo",
+    "domain": "ludden.uk",
+    "route": "/game-testing/zero-out-solo/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "game-testing/zero-out-solo",
+    "paths": [
+      "game-testing/zero-out-solo"
+    ],
+    "url": "https://ludden.uk/game-testing/zero-out-solo/"
+  },
+  {
+    "name": "Zero Out Solo — Student",
+    "domain": "ludden.uk",
+    "route": "/game-testing/zero-out-solo/student.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "game-testing/zero-out-solo/student.html",
+    "paths": [
+      "game-testing/zero-out-solo/student.html"
+    ],
+    "url": "https://ludden.uk/game-testing/zero-out-solo/student.html"
+  },
+  {
+    "name": "Zero Out Solo — Teacher",
+    "domain": "ludden.uk",
+    "route": "/game-testing/zero-out-solo/teacher.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "game-testing/zero-out-solo/teacher.html",
+    "paths": [
+      "game-testing/zero-out-solo/teacher.html"
+    ],
+    "url": "https://ludden.uk/game-testing/zero-out-solo/teacher.html"
+  },
+  {
+    "name": "Zero Out",
+    "domain": "ludden.uk",
+    "route": "/game-testing/zero-out/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "game-testing/zero-out",
+    "paths": [
+      "game-testing/zero-out"
+    ],
+    "url": "https://ludden.uk/game-testing/zero-out/"
+  },
+  {
+    "name": "Zero Out — Student",
+    "domain": "ludden.uk",
+    "route": "/game-testing/zero-out/student.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "game-testing/zero-out/student.html",
+    "paths": [
+      "game-testing/zero-out/student.html"
+    ],
+    "url": "https://ludden.uk/game-testing/zero-out/student.html"
+  },
+  {
+    "name": "Zero Out — Teacher",
+    "domain": "ludden.uk",
+    "route": "/game-testing/zero-out/teacher.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "game-testing/zero-out/teacher.html",
+    "paths": [
+      "game-testing/zero-out/teacher.html"
+    ],
+    "url": "https://ludden.uk/game-testing/zero-out/teacher.html"
+  },
+  {
+    "name": "Forest Flight",
+    "domain": "ludden.uk",
+    "route": "/forest/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "forest",
+    "paths": [
+      "forest"
+    ],
+    "url": "https://ludden.uk/forest/"
+  },
+  {
+    "name": "Drive Consistency",
+    "domain": "ludden.uk",
+    "route": "/drive-consistency.html",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "drive-consistency.html",
+    "paths": [
+      "drive-consistency.html"
+    ],
+    "url": "https://ludden.uk/drive-consistency.html"
+  },
+  {
+    "name": "Pokémon Card Tracker",
+    "domain": "ludden.uk",
+    "route": "/poke/",
+    "repo": "cedarparkjacob/poke",
+    "path": "index.html",
+    "paths": [
+      "index.html"
+    ],
+    "url": "https://ludden.uk/poke/"
+  },
+  {
+    "name": "Pokémon Card Trial",
+    "domain": "ludden.uk",
+    "route": "/poke/cardtrial/",
+    "repo": "cedarparkjacob/poke",
+    "path": "cardtrial",
+    "paths": [
+      "cardtrial"
+    ],
+    "url": "https://ludden.uk/poke/cardtrial/"
+  },
+  {
+    "name": "Pokémon Card Trial 2",
+    "domain": "ludden.uk",
+    "route": "/poke/cardtrial2/",
+    "repo": "cedarparkjacob/poke",
+    "path": "cardtrial2",
+    "paths": [
+      "cardtrial2"
+    ],
+    "url": "https://ludden.uk/poke/cardtrial2/"
+  },
+  {
+    "name": "Pokémon Crackpacks",
+    "domain": "ludden.uk",
+    "route": "/poke/crackpacks/",
+    "repo": "cedarparkjacob/poke",
+    "path": "crackpacks",
+    "paths": [
+      "crackpacks"
+    ],
+    "url": "https://ludden.uk/poke/crackpacks/"
+  },
+  {
+    "name": "Pokémon Region Cards",
+    "domain": "ludden.uk",
+    "route": "/poke/regioncards/",
+    "repo": "cedarparkjacob/poke",
+    "path": "regioncards",
+    "paths": [
+      "regioncards"
+    ],
+    "url": "https://ludden.uk/poke/regioncards/"
+  },
+  {
+    "name": "LudMath Home",
+    "domain": "ludmath.com",
+    "route": "/",
+    "repo": "luddenmath/ludmath",
+    "path": "index.html",
+    "paths": [
+      "index.html"
+    ],
+    "url": "https://ludmath.com/"
+  },
+  {
+    "name": "Math Facts",
+    "domain": "ludmath.com",
+    "route": "/MathFacts/",
+    "repo": "luddenmath/ludmath",
+    "path": "MathFacts",
+    "paths": [
+      "MathFacts"
+    ],
+    "url": "https://ludmath.com/MathFacts/"
+  },
+  {
+    "name": "Zero Out",
+    "domain": "ludmath.com",
+    "route": "/ZeroOut/",
+    "repo": "luddenmath/ludmath",
+    "path": "ZeroOut",
+    "paths": [
+      "ZeroOut"
+    ],
+    "url": "https://ludmath.com/ZeroOut/"
+  },
+  {
+    "name": "Zero Out Game",
+    "domain": "ludmath.com",
+    "route": "/ZeroOut/game.html",
+    "repo": "luddenmath/ludmath",
+    "path": "ZeroOut/game.html",
+    "paths": [
+      "ZeroOut/game.html"
+    ],
+    "url": "https://ludmath.com/ZeroOut/game.html"
+  },
+  {
+    "name": "Zero Out Teacher",
+    "domain": "ludmath.com",
+    "route": "/ZeroOut/teacher.html",
+    "repo": "luddenmath/ludmath",
+    "path": "ZeroOut/teacher.html",
+    "paths": [
+      "ZeroOut/teacher.html"
+    ],
+    "url": "https://ludmath.com/ZeroOut/teacher.html"
+  },
+  {
+    "name": "Pixelit",
+    "domain": "ludmath.com",
+    "route": "/pixelit/",
+    "repo": "luddenmath/ludmath",
+    "path": "pixelit",
+    "paths": [
+      "pixelit"
+    ],
+    "url": "https://ludmath.com/pixelit/"
+  },
+  {
+    "name": "Pixelit Single Version",
+    "domain": "ludmath.com",
+    "route": "/pixelit/singleversion.html",
+    "repo": "luddenmath/ludmath",
+    "path": "pixelit/singleversion.html",
+    "paths": [
+      "pixelit/singleversion.html"
+    ],
+    "url": "https://ludmath.com/pixelit/singleversion.html"
+  },
+  {
+    "name": "Crackpacks",
+    "domain": "crackpacks.org",
+    "route": "/",
+    "repo": "cedarparkjacob/crackpacks",
+    "path": "index.html",
+    "paths": [
+      "index.html"
+    ],
+    "url": "https://crackpacks.org/"
+  },
+  {
+    "name": "Magic: The Gathering",
+    "domain": "crackpacks.org",
+    "route": "/mtg/",
+    "repo": "cedarparkjacob/crackpacks",
+    "path": "mtg",
+    "paths": [
+      "mtg"
+    ],
+    "url": "https://crackpacks.org/mtg/"
+  },
+  {
+    "name": "Pack Import",
+    "domain": "crackpacks.org",
+    "route": "/pack-import.html",
+    "repo": "cedarparkjacob/crackpacks",
+    "path": "pack-import.html",
+    "paths": [
+      "pack-import.html"
+    ],
+    "url": "https://crackpacks.org/pack-import.html"
+  },
+  {
+    "name": "Pack Images",
+    "domain": "crackpacks.org",
+    "route": "/packimages/",
+    "repo": "cedarparkjacob/crackpacks",
+    "path": "packimages",
+    "paths": [
+      "packimages"
+    ],
+    "url": "https://crackpacks.org/packimages/"
+  },
+  {
+    "name": "Viewport Test",
+    "domain": "crackpacks.org",
+    "route": "/viewport/",
+    "repo": "cedarparkjacob/crackpacks",
+    "path": "viewport",
+    "paths": [
+      "viewport"
+    ],
+    "url": "https://crackpacks.org/viewport/"
+  },
+  {
+    "id": "sites-directory",
+    "name": "Sites Directory",
+    "domain": "ludden.uk",
+    "route": "/sites/",
+    "repo": "cedarparkjacob/cedarparkjacob.github.io",
+    "path": "sites",
+    "paths": [
+      "sites"
+    ],
+    "url": "https://ludden.uk/sites/"
+  }
+]
