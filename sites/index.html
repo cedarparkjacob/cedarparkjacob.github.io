@@ -77,7 +77,9 @@ function render(){
 async function start(){
  try{
   const response=await fetch("https://raw.githubusercontent.com/cedarparkjacob/sites/main/sites.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load sites.json");
-  allPages=await response.json();\n  try{const vr=await fetch("./versions.json",{cache:"no-store"});if(vr.ok){const vm=await vr.json();const own=vm.pages?.find(p=>p.id==="sites-directory");const card=allPages.find(p=>p.id==="sites-directory");if(own&&card)card.trackerVersion=own.version;}}catch{}\n  render();
+  allPages=await response.json();
+  try{const vr=await fetch("./versions.json",{cache:"no-store"});if(vr.ok){const vm=await vr.json();const own=vm.pages?.find(p=>p.id==="sites-directory");const card=allPages.find(p=>p.id==="sites-directory");if(own&&card)card.trackerVersion=own.version;}}catch{}
+  render();
   let finished=0;
   const queue=[...allPages];
   async function worker(){while(queue.length){const page=queue.shift();try{page.stats=await getPageStats(page);}catch(e){page.stats={version:"—",updated:null,error:e.message};}finished++;document.getElementById("summary").textContent=finished+"/"+allPages.length+" UPDATED";render();}}
