@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross Stitch Pattern Maker | Ludden</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: Canvas; color: CanvasText; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; }
+  .intro { margin: 0 0 22px; color: color-mix(in srgb, CanvasText 75%, transparent); }
+  .panel { border: 1px solid color-mix(in srgb, CanvasText 22%, transparent); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; align-items: end; }
+  .control { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  label { font-size: .92rem; font-weight: 600; }
+  input, button { font: inherit; }
+  input[type="number"], input[type="url"] { width: 100%; min-width: 0; padding: 9px; border: 1px solid color-mix(in srgb, CanvasText 28%, transparent); border-radius: 7px; background: Canvas; color: CanvasText; }
+  input[type="file"] { max-width: 100%; }
+  button { border: 1px solid color-mix(in srgb, CanvasText 28%, transparent); background: ButtonFace; color: ButtonText; padding: 9px 13px; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: #2563eb; border-color: #2563eb; color: white; }
+  .source-row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(260px, 2fr); gap: 16px; align-items: end; margin-bottom: 18px; }
+  .url-row { display: flex; gap: 8px; }
+  .url-row input { flex: 1; }
+  .status { min-height: 1.4em; margin: 12px 0 0; font-size: .92rem; color: color-mix(in srgb, CanvasText 75%, transparent); }
+  .summary { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 0 0 12px; }
+  .summary strong { font-variant-numeric: tabular-nums; }
+  .preview-wrap { overflow: auto; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); border-radius: 10px; padding: 12px; background: color-mix(in srgb, CanvasText 4%, Canvas); text-align: center; }
+  canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; image-rendering: pixelated; }
+  .empty { min-height: 230px; display: grid; place-items: center; text-align: center; border: 2px dashed color-mix(in srgb, CanvasText 25%, transparent); border-radius: 10px; padding: 24px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .swatch { display: flex; align-items: center; gap: 6px; border: 1px solid color-mix(in srgb, CanvasText 18%, transparent); border-radius: 7px; padding: 5px 7px; font-size: .82rem; }
+  .chip { width: 22px; height: 22px; border: 1px solid #7778; border-radius: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+  .hint { font-size: .9rem; line-height: 1.5; color: color-mix(in srgb, CanvasText 72%, transparent); }
+  [hidden] { display: none !important; }
+  @media (max-width: 620px) { body { padding: 14px; } .source-row { grid-template-columns: 1fr; } .url-row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cross Stitch Pattern Maker</h1>
+  <p class="intro">Turn a picture into a counted cross-stitch pattern. Your image is processed in your browser and is not uploaded to Ludden.</p>
+
+  <section class="panel" aria-label="Image and pattern settings">
+    <div class="source-row">
+      <div class="control">
+        <label for="fileInput">Upload a picture</label>
+        <input id="fileInput" type="file" accept="image/*">
+      </div>
+      <div class="control">
+        <label for="imageUrl">Or use a picture link</label>
+        <div class="url-row">
+          <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+          <button id="loadUrl" type="button">Load link</button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control">
+        <label for="maxWidth">Maximum width (stitches)</label>
+        <input id="maxWidth" type="number" min="1" max="300" value="80">
+      </div>
+      <div class="control">
+        <label for="maxHeight">Maximum height (stitches)</label>
+        <input id="maxHeight" type="number" min="1" max="300" value="80">
+      </div>
+      <div class="control">
+        <label for="maxColors">Maximum number of colors</label>
+        <input id="maxColors" type="number" min="1" max="256" value="24">
+      </div>
+      <div class="control">
+        <label for="cellSize">Preview stitch size (pixels)</label>
+        <input id="cellSize" type="number" min="4" max="24" value="12">
+      </div>
+      <div class="control">
+        <button class="primary" id="generate" type="button" disabled>Generate pattern</button>
+      </div>
+    </div>
+    <p class="status" id="status" aria-live="polite">Choose an image to begin.</p>
+    <p class="hint">Width and height are maximum dimensions. The pattern keeps the picture's proportions, so one dimension may be smaller than its limit. A linked image must allow cross-origin canvas access; if the host blocks that, upload the image instead.</p>
+  </section>
+
+  <section class="panel">
+    <div id="empty" class="empty">Your cross-stitch pattern will appear here.</div>
+    <div id="result" hidden>
+      <div class="summary">
+        <span>Pattern: <strong id="dimensions">—</strong></span>
+        <span>Colors used: <strong id="colorCount">—</strong></span>
+      </div>
+      <div class="preview-wrap"><canvas id="pattern" aria-label="Generated cross-stitch pattern"></canvas></div>
+      <div class="palette" id="palette" aria-label="Thread color palette"></div>
+      <div class="actions">
+        <button id="download" type="button">Download pattern PNG</button>
+      </div>
+    </div>
+  </section>
+  <p class="hint">The color limit is a maximum, not a target: if the image contains fewer distinct colors at the selected grid size, fewer colors will be used. The pattern preview draws a grid between stitches to make counting easier.</p>
+</main>
+<script>
+(() => {
+  const fileInput = document.getElementById('fileInput');
+  const imageUrlInput = document.getElementById('imageUrl');
+  const loadUrlButton = document.getElementById('loadUrl');
+  const maxWidthInput = document.getElementById('maxWidth');
+  const maxHeightInput = document.getElementById('maxHeight');
+  const maxColorsInput = document.getElementById('maxColors');
+  const cellSizeInput = document.getElementById('cellSize');
+  const generateButton = document.getElementById('generate');
+  const status = document.getElementById('status');
+  const empty = document.getElementById('empty');
+  const result = document.getElementById('result');
+  const canvas = document.getElementById('pattern');
+  const ctx = canvas.getContext('2d');
+  const paletteEl = document.getElementById('palette');
+  const dimensionsEl = document.getElementById('dimensions');
+  const colorCountEl = document.getElementById('colorCount');
+  const downloadButton = document.getElementById('download');
+  const sourceImage = new Image();
+  let objectUrl = null;
+  let imageReady = false;
+  let sourceIsLocal = false;
+  let currentPalette = [];
+
+  function clampInput(input, min, max) {
+    const value = Number.parseInt(input.value, 10);
+    const safe = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
+    input.value = safe;
+    return safe;
+  }
+
+  function makeWikimediaThumbnail(src) {
+    try {
+      const url = new URL(src);
+      if (url.hostname !== 'upload.wikimedia.org') return null;
+      const marker = '/wikipedia/commons/';
+      const index = url.pathname.indexOf(marker);
+      if (index < 0) return null;
+      const relative = url.pathname.slice(index + marker.length);
+      if (relative.startsWith('thumb/')) return null;
+      const filename = relative.slice(relative.lastIndexOf('/') + 1);
+      if (!/\.(jpe?g|png|gif|webp|tiff?)$/i.test(filename)) return null;
+      url.pathname = marker + 'thumb/' + relative + '/1600px-' + filename;
+      url.search = '';
+      url.hash = '';
+      return url.href;
+    } catch { return null; }
+  }
+
+  function loadImage(src, local = false, retrying = false, originalSrc = null) {
+    imageReady = false;
+    generateButton.disabled = true;
+    status.textContent = 'Loading image…';
+    sourceIsLocal = local;
+    sourceImage.onload = () => {
+      imageReady = true;
+      generateButton.disabled = false;
+      status.textContent = 'Image loaded. Adjust the pattern settings and generate.';
+      generatePattern();
+    };
+    sourceImage.onerror = () => {
+      if (!local && !retrying) {
+        const thumb = makeWikimediaThumbnail(src);
+        if (thumb && thumb !== src) {
+          status.textContent = 'Trying a smaller Wikimedia preview…';
+          loadImage(thumb, false, true, originalSrc || src);
+          return;
+        }
+      }
+      if (!local && retrying && originalSrc && src !== originalSrc) {
+        status.textContent = 'Preview failed; trying the original image…';
+        loadImage(originalSrc, false, true, null);
+        return;
+      }
+      status.textContent = local
+        ? 'That image could not be opened. Try another image.'
+        : 'Could not load or process this link. The host may block cross-origin image use; try uploading the image file.';
+    };
+    if (local) sourceImage.removeAttribute('crossorigin');
+    else sourceImage.crossOrigin = 'anonymous';
+    sourceImage.src = src;
+  }
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      status.textContent = 'Please choose an image file.';
+      return;
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(file);
+    loadImage(objectUrl, true);
+  });
+
+  function loadLink() {
+    const link = imageUrlInput.value.trim();
+    if (!link) { status.textContent = 'Paste a direct image link first.'; imageUrlInput.focus(); return; }
+    let parsed;
+    try { parsed = new URL(link); }
+    catch { status.textContent = 'Enter a valid http:// or https:// image link.'; return; }
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      status.textContent = 'The image link must use http:// or https://.';
+      return;
+    }
+    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+    const thumb = makeWikimediaThumbnail(parsed.href);
+    loadImage(thumb || parsed.href, false, Boolean(thumb), parsed.href);
+  }
+  loadUrlButton.addEventListener('click', loadLink);
+  imageUrlInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); loadLink(); }
+  });
+
+  function averageGridColors(image, columns, rows) {
+    const sample = document.createElement('canvas');
+    sample.width = columns;
+    sample.height = rows;
+    const sampleCtx = sample.getContext('2d', { willReadFrequently: true });
+    sampleCtx.drawImage(image, 0, 0, columns, rows);
+    const data = sampleCtx.getImageData(0, 0, columns, rows).data;
+    const colors = [];
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3] / 255;
+      // Composite transparency onto white, as white fabric/paper is the usual pattern background.
+      colors.push([
+        Math.round(data[i] * a + 255 * (1 - a)),
+        Math.round(data[i + 1] * a + 255 * (1 - a)),
+        Math.round(data[i + 2] * a + 255 * (1 - a))
+      ]);
+    }
+    return colors;
+  }
+
+  // Median-cut palette generation: split the color box with the widest channel range,
+  // then represent each final box by its population-weighted average color.
+  function medianCut(colors, limit) {
+    const unique = new Map();
+    for (const c of colors) {
+      const key = (c[0] << 16) | (c[1] << 8) | c[2];
+      const item = unique.get(key);
+      if (item) item.count++;
+      else unique.set(key, { r: c[0], g: c[1], b: c[2], count: 1 });
+    }
+    const points = [...unique.values()];
+    if (points.length <= limit) return points.map(p => [p.r, p.g, p.b]);
+    const boxes = [points];
+    while (boxes.length < limit) {
+      let chosen = -1, chosenScore = -1;
+      for (let i = 0; i < boxes.length; i++) {
+        const box = boxes[i];
+        if (box.length < 2) continue;
+        const ranges = [0, 1, 2].map(k => {
+          let lo = 255, hi = 0;
+          for (const p of box) { const v = k === 0 ? p.r : k === 1 ? p.g : p.b; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+          return hi - lo;
+        });
+        const score = Math.max(...ranges) * box.reduce((sum, p) => sum + p.count, 0);
+        if (score > chosenScore) { chosenScore = score; chosen = i; }
+      }
+      if (chosen < 0) break;
+      const box = boxes.splice(chosen, 1)[0];
+      const ranges = [0, 1, 2].map(k => {
+        const vals = box.map(p => k === 0 ? p.r : k === 1 ? p.g : p.b);
+        return Math.max(...vals) - Math.min(...vals);
+      });
+      const channel = ranges.indexOf(Math.max(...ranges));
+      const key = channel === 0 ? 'r' : channel === 1 ? 'g' : 'b';
+      box.sort((a, b) => a[key] - b[key]);
+      const total = box.reduce((sum, p) => sum + p.count, 0);
+      let accumulated = 0, split = 1;
+      for (; split < box.length; split++) {
+        accumulated += box[split - 1].count;
+        if (accumulated >= total / 2) break;
+      }
+      boxes.push(box.slice(0, split), box.slice(split));
+    }
+    return boxes.map(box => {
+      let r = 0, g = 0, b = 0, count = 0;
+      for (const p of box) { r += p.r * p.count; g += p.g * p.count; b += p.b * p.count; count += p.count; }
+      return [Math.round(r / count), Math.round(g / count), Math.round(b / count)];
+    });
+  }
+
+  function nearestColor(color, palette) {
+    let best = 0, bestDistance = Infinity;
+    for (let i = 0; i < palette.length; i++) {
+      const p = palette[i];
+      const dr = color[0] - p[0], dg = color[1] - p[1], db = color[2] - p[2];
+      // Weighted RGB distance gives green more influence, roughly matching human perception.
+      const distance = 3 * dr * dr + 4 * dg * dg + 2 * db * db;
+      if (distance < bestDistance) { bestDistance = distance; best = i; }
+    }
+    return best;
+  }
+
+  function renderPattern(colors, palette, columns, rows, cellSize) {
+    const indices = colors.map(color => nearestColor(color, palette));
+    canvas.width = columns * cellSize;
+    canvas.height = rows * cellSize;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < columns; x++) {
+        const color = palette[indices[y * columns + x]];
+        ctx.fillStyle = 'rgb(' + color.join(',') + ')';
+        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+      }
+    }
+    // Fine stitch boundaries; every square remains a distinct countable cell.
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(40,40,40,.28)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= columns; x++) {
+      const px = x * cellSize + .5;
+      ctx.moveTo(px, 0); ctx.lineTo(px, canvas.height);
+    }
+    for (let y = 0; y <= rows; y++) {
+      const py = y * cellSize + .5;
+      ctx.moveTo(0, py); ctx.lineTo(canvas.width, py);
+    }
+    ctx.stroke();
+    return indices;
+  }
+
+  function showPalette(palette) {
+    paletteEl.replaceChildren();
+    palette.forEach((color, i) => {
+      const swatch = document.createElement('div');
+      swatch.className = 'swatch';
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.style.backgroundColor = 'rgb(' + color.join(',') + ')';
+      const code = color.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const label = document.createElement('span');
+      label.textContent = (i + 1) + ': #' + code;
+      swatch.append(chip, label);
+      paletteEl.appendChild(swatch);
+    });
+  }
+
+  function generatePattern() {
+    if (!imageReady) return;
+    const maxWidth = clampInput(maxWidthInput, 1, 300);
+    const maxHeight = clampInput(maxHeightInput, 1, 300);
+    const colorLimit = clampInput(maxColorsInput, 1, 256);
+    const cellSize = clampInput(cellSizeInput, 4, 24);
+    const ratio = sourceImage.naturalWidth / sourceImage.naturalHeight;
+    let columns, rows;
+    if (ratio >= maxWidth / maxHeight) {
+      columns = maxWidth;
+      rows = Math.max(1, Math.round(maxWidth / ratio));
+    } else {
+      rows = maxHeight;
+      columns = Math.max(1, Math.round(maxHeight * ratio));
+    }
+    status.textContent = 'Generating pattern…';
+    try {
+      const colors = averageGridColors(sourceImage, columns, rows);
+      const palette = medianCut(colors, colorLimit);
+      renderPattern(colors, palette, columns, rows, cellSize);
+      currentPalette = palette;
+      dimensionsEl.textContent = columns + ' × ' + rows + ' stitches';
+      colorCountEl.textContent = palette.length;
+      showPalette(palette);
+      empty.hidden = true;
+      result.hidden = false;
+      status.textContent = 'Pattern ready.';
+    } catch (error) {
+      console.error(error);
+      status.textContent = error && error.name === 'SecurityError'
+        ? 'This image host does not permit pixel processing from another website. Upload the image file instead.'
+        : 'The pattern could not be generated. Try a smaller grid or another image.';
+    }
+  }
+
+  generateButton.addEventListener('click', generatePattern);
+  [maxWidthInput, maxHeightInput, maxColorsInput, cellSizeInput].forEach(input => {
+    input.addEventListener('change', () => {
+      if (imageReady) generatePattern();
+    });
+  });
+  downloadButton.addEventListener('click', () => {
+    if (!canvas.width || !canvas.height) return;
+    const link = document.createElement('a');
+    link.download = 'cross-stitch-pattern.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+  window.addEventListener('beforeunload', () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  });
+})();
+</script>
+<script src="/home-button.js"></script>
+</body>
+</html>
