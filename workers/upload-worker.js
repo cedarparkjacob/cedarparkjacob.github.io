@@ -98,7 +98,7 @@ async function handle(request,env) {
     if(!apiUrl) throw new Error("Backblaze did not return a Native API URL.");
     const listResponse=await fetch(apiUrl+"/b2api/v4/b2_list_buckets",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({accountId:auth.accountId,bucketId:"36b0147740d180c1ab280218"})});
     const listText=await listResponse.text();
-    if(!listResponse.ok) throw new Error("Could not read bucket settings ("+listResponse.status+"): "+listText.slice(0,500));
+    if(!listResponse.ok) return json({error:"Could not read bucket settings ("+listResponse.status+").",backblazeError:JSON.parse(listText),authorizedCapabilities:auth.allowed||null},listResponse.status===401?200:400);
     const bucket=(JSON.parse(listText).buckets||[])[0];
     if(!bucket) throw new Error("The configured Backblaze key cannot see the expected luddenuploads bucket.");
     const currentRules=Array.isArray(bucket.corsRules)?bucket.corsRules:[];
