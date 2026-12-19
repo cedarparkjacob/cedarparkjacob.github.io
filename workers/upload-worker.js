@@ -95,6 +95,21 @@ async function handle(request,env) {
     if(!r.ok) throw new Error("Could not read bucket CORS configuration ("+r.status+"): "+xml.slice(0,500));
     return json({corsXml:xml});
   }
+  if(path==="/api/cors"&&request.method==="POST") {
+    await verifyGoogle(request,env);
+    const corsXml='<?xml version="1.0" encoding="UTF-8"?>' +
+      '<CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">' +
+      '<CORSRule>' +
+      '<AllowedOrigin>https://ludden.uk</AllowedOrigin>' +
+      '<AllowedMethod>PUT</AllowedMethod><AllowedMethod>GET</AllowedMethod><AllowedMethod>HEAD</AllowedMethod>' +
+      '<AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds>' +
+      '</CORSRule></CORSConfiguration>';
+    const corsUrl=await presign(env,"PUT","",900,{"cors":""});
+    const r=await fetch(corsUrl,{method:"PUT",headers:{"Content-Type":"application/xml"},body:corsXml});
+    const result=await r.text();
+    if(!r.ok) throw new Error("Could not update bucket CORS configuration ("+r.status+"): "+result.slice(0,500));
+    return json({updated:true});
+  }
   if(path==="/api/me") {
     const p=await verifyGoogle(request,env);
     return json({email:p.email});
