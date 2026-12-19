@@ -1,5 +1,5 @@
-// Worker version: 006 — increment this on every deployment.
-const WORKER_VERSION = "upload-worker-008";
+// Worker version: 009 — increment this on every deployment.
+const WORKER_VERSION = "upload-worker-009";
 const ALLOWED_EMAIL = "luddenjacob@gmail.com";
 const MAX_REMOTE_BYTES = 5 * 1024 * 1024 * 1024;
 const encoder = new TextEncoder();
@@ -211,6 +211,48 @@ async function handle(request,env) {
       const full=xmlDecode(m[1]); const name=full.slice(prefix.length).replace(/\/$/,""); if(name) folders.push(name);
     }
     return json({files,folders});
+  }
+  if(path==="/api/create-folder"&&request.method==="POST") {
+    await verifyGoogle(request,env);
+    const body=await request.json();
+    let folder=String(body.folder||"").trim().replace(/^\\/+|\\/+$/g,"");
+    if(!folder||!validKey(folder)||folder.split("/").some(p=>!p)) return json({error:"Enter a valid folder path."},400);
+    const key=folder+"/";
+    const putUrl=await presign(env,"PUT",key,900);
+    const r=await fetch(putUrl,{method:"PUT",headers:{"Content-Type":"application/x-directory","Content-Length":"0"},body:new Uint8Array()});
+    if(!r.ok) throw new Error("Could not create folder ("+r.status+"): "+(await r.text()).slice(0,500));
+    return json({created:folder});
+  }
+  if(path==="/api/move"&&request.method==="POST") {
+    await verifyGoogle(request,env);
+    const body=await request.json();
+    const sourceKey=String(body.sourceKey||"");
+    const destinationKey=String(body.destinationKey||"");
+    if(!validKey(sourceKey)||!validKey(destinationKey)||sourceKey.endsWith("/")||destinationKey.endsWith("/")||sourceKey===destinationKey) return json({error:"Invalid source or destination filename."},400);
+    const basic=btoa(env.B2_KEY_ID+":"+env.B2_SECRET);
+    const authResponse=await fetch("https://api.backblazeb2.com/b2api/v4/b2_authorize_account",{headers:{Authorization:"Basic "+basic}});
+    const authText=await authResponse.text();
+    if(!authResponse.ok) throw new Error("Backblaze authorization failed ("+authResponse.status+").");
+    const auth=JSON.parse(authText), apiUrl=auth.apiInfo?.storageApi?.apiUrl;
+    if(!apiUrl) throw new Error("Backblaze did not return a Native API URL.");
+    const bucketId="76301437600180c1ab280218";
+    const listResponse=await fetch(apiUrl+"/b2api/v4/b2_list_file_names",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({bucketId,prefix:sourceKey,maxFileCount:10})});
+    const listText=await listResponse.text();
+    if(!listResponse.ok) throw new Error("Could not find the source file ("+listResponse.status+").");
+    const source=(JSON.parse(listText).files||[]).find(f=>f.fileName===sourceKey&&f.action==="upload");
+    if(!source) return json({error:"Source file not found."},404);
+    const destinationCheck=await fetch(apiUrl+"/b2api/v4/b2_list_file_names",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({bucketId,prefix:destinationKey,maxFileCount:10})});
+    const destText=await destinationCheck.text();
+    if(!destinationCheck.ok) throw new Error("Could not check destination ("+destinationCheck.status+").");
+    if((JSON.parse(destText).files||[]).some(f=>f.fileName===destinationKey&&f.action==="upload")) return json({error:"A file with that name already exists. Choose another destination folder or rename the file first."},409);
+    const copyResponse=await fetch(apiUrl+"/b2api/v4/b2_copy_file",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({sourceFileId:source.fileId,fileName:destinationKey,metadataDirective:"COPY"})});
+    const copyText=await copyResponse.text();
+    if(!copyResponse.ok) throw new Error("Backblaze could not copy the file ("+copyResponse.status+"): "+copyText.slice(0,600));
+    const copied=JSON.parse(copyText);
+    const deleteResponse=await fetch(apiUrl+"/b2api/v4/b2_delete_file_version",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({fileName:source.fileName,fileId:source.fileId})});
+    const deleteText=await deleteResponse.text();
+    if(!deleteResponse.ok) throw new Error("File was copied to the new location, but the original could not be deleted ("+deleteResponse.status+"). New copy: "+destinationKey+". "+deleteText.slice(0,400));
+    return json({moved:true,sourceKey,destinationKey,size:source.contentLength||0,copyFileId:copied.fileId});
   }
   if(path==="/api/download"&&request.method==="GET") {
     await verifyGoogle(request,env);
