@@ -1,5 +1,5 @@
 // Worker version: 009 — increment this on every deployment.
-const WORKER_VERSION = "upload-worker-009";
+const WORKER_VERSION = "upload-worker-010";
 const ALLOWED_EMAIL = "luddenjacob@gmail.com";
 const MAX_REMOTE_BYTES = 5 * 1024 * 1024 * 1024;
 const encoder = new TextEncoder();
@@ -212,10 +212,23 @@ async function handle(request,env) {
     }
     return json({files,folders});
   }
+  if(path==="/api/folders"&&request.method==="GET") {
+    await verifyGoogle(request,env);
+    const folders=new Set(); let token="";
+    for(let page=0;page<100;page++){
+      const q={"list-type":"2","max-keys":"1000"}; if(token)q["continuation-token"]=token;
+      const r=await fetch(await presign(env,"GET","",900,q)); if(!r.ok)throw new Error("Could not list folders ("+r.status+").");
+      const xml=await r.text();
+      for(const m of xml.matchAll(/<Key>([\s\S]*?)<\/Key>/g)){const parts=xmlDecode(m[1]).replace(/\/$/,"").split("/");for(let i=1;i<parts.length;i++)folders.add(parts.slice(0,i).join("/"));}
+      if(!/<IsTruncated>true<\/IsTruncated>/.test(xml))break;
+      token=xmlDecode((xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/)||[])[1]||""); if(!token)break;
+    }
+    return json({folders:[...folders].sort((a,b)=>a.localeCompare(b))});
+  }
   if(path==="/api/create-folder"&&request.method==="POST") {
     await verifyGoogle(request,env);
     const body=await request.json();
-    let folder=String(body.folder||"").trim().replace(/^\\/+|\\/+$/g,"");
+    let folder=String(body.folder||"").trim().replace(/^\/+|\/+$/g,"");
     if(!folder||!validKey(folder)||folder.split("/").some(p=>!p)) return json({error:"Enter a valid folder path."},400);
     const key=folder+"/";
     const putUrl=await presign(env,"PUT",key,900);
@@ -253,6 +266,32 @@ async function handle(request,env) {
     const deleteText=await deleteResponse.text();
     if(!deleteResponse.ok) throw new Error("File was copied to the new location, but the original could not be deleted ("+deleteResponse.status+"). New copy: "+destinationKey+". "+deleteText.slice(0,400));
     return json({moved:true,sourceKey,destinationKey,size:source.contentLength||0,copyFileId:copied.fileId});
+  }
+  if(path==="/api/move-folder"&&request.method==="POST") {
+    await verifyGoogle(request,env); const body=await request.json();
+    const sourceFolder=String(body.sourceFolder||"").replace(/^\/+|\/+$/g,""), destinationFolder=String(body.destinationFolder||"").replace(/^\/+|\/+$/g,"");
+    if(!validKey(sourceFolder)||!validKey(destinationFolder)||sourceFolder===destinationFolder||destinationFolder.startsWith(sourceFolder+"/"))return json({error:"Invalid source or destination folder."},400);
+    const sp=sourceFolder+"/",dp=destinationFolder+"/",basic=btoa(env.B2_KEY_ID+":"+env.B2_SECRET);
+    const ar=await fetch("https://api.backblazeb2.com/b2api/v4/b2_authorize_account",{headers:{Authorization:"Basic "+basic}}),at=await ar.text();
+    if(!ar.ok)throw new Error("Backblaze authorization failed ("+ar.status+").");const auth=JSON.parse(at),apiUrl=auth.apiInfo?.storageApi?.apiUrl;if(!apiUrl)throw new Error("Backblaze did not return a Native API URL.");
+    const bucketId="76301437600180c1ab280218";
+    const check=await fetch(apiUrl+"/b2api/v4/b2_list_file_names",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({bucketId,prefix:dp,maxFileCount:1})});
+    const ct=await check.text();if(!check.ok)throw new Error("Could not check destination folder ("+check.status+").");
+    if((JSON.parse(ct).files||[]).some(x=>x.action==="upload"))return json({error:"That destination folder already contains a folder with this name."},409);
+    let startFileName=null,moved=0,page=0;
+    do{
+      const payload={bucketId,prefix:sp,maxFileCount:1000};if(startFileName)payload.startFileName=startFileName;
+      const lr=await fetch(apiUrl+"/b2api/v4/b2_list_file_names",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const lt=await lr.text();if(!lr.ok)throw new Error("Could not list folder contents ("+lr.status+").");const data=JSON.parse(lt);
+      for(const file of data.files||[]){if(file.action!=="upload")continue;const target=dp+file.fileName.slice(sp.length);
+        const cr=await fetch(apiUrl+"/b2api/v4/b2_copy_file",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({sourceFileId:file.fileId,fileName:target,metadataDirective:"COPY"})});
+        const ctext=await cr.text();if(!cr.ok)throw new Error("Folder move copied "+moved+" items before a copy failed ("+cr.status+"): "+ctext.slice(0,350));
+        const dr=await fetch(apiUrl+"/b2api/v4/b2_delete_file_version",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({fileName:file.fileName,fileId:file.fileId})});
+        const dt=await dr.text();if(!dr.ok)throw new Error("Copied "+target+" but could not delete original; both copies may remain. "+dt.slice(0,350));moved++;
+      }
+      startFileName=data.nextFileName||null;if(++page>=1000)throw new Error("Folder contains too many pages to move in one request.");
+    }while(startFileName);
+    return json({moved:true,sourceFolder,destinationFolder,movedItems:moved});
   }
   if(path==="/api/download"&&request.method==="GET") {
     await verifyGoogle(request,env);
