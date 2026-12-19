@@ -1,5 +1,5 @@
-// Worker version: 005 — increment this on every deployment.
-const WORKER_VERSION = "upload-worker-005";
+// Worker version: 006 — increment this on every deployment.
+const WORKER_VERSION = "upload-worker-006";
 const ALLOWED_EMAIL = "luddenjacob@gmail.com";
 const MAX_REMOTE_BYTES = 5 * 1024 * 1024 * 1024;
 const encoder = new TextEncoder();
@@ -108,7 +108,7 @@ async function handle(request,env) {
     const uploadRule={
       corsRuleName:"luddenUploadPut",
       allowedOrigins:["https://ludden.uk"],
-      allowedOperations:["s3_put_object"],
+      allowedOperations:["s3_put"],
       allowedHeaders:["*"],
       exposeHeaders:["ETag"],
       maxAgeSeconds:3600
