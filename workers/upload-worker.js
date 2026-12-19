@@ -87,6 +87,14 @@ async function remoteFetch(url) {
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname;
   if(request.method==="OPTIONS") return new Response(null,{status:204});
+  if(path==="/api/cors"&&request.method==="GET") {
+    await verifyGoogle(request,env);
+    const corsUrl=await presign(env,"GET","",900,{"cors":""});
+    const r=await fetch(corsUrl);
+    const xml=await r.text();
+    if(!r.ok) throw new Error("Could not read bucket CORS configuration ("+r.status+"): "+xml.slice(0,500));
+    return json({corsXml:xml});
+  }
   if(path==="/api/me") {
     const p=await verifyGoogle(request,env);
     return json({email:p.email});
