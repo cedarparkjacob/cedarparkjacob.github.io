@@ -1,5 +1,5 @@
 // Worker version: 006 — increment this on every deployment.
-const WORKER_VERSION = "upload-worker-006";
+const WORKER_VERSION = "upload-worker-007";
 const ALLOWED_EMAIL = "luddenjacob@gmail.com";
 const MAX_REMOTE_BYTES = 5 * 1024 * 1024 * 1024;
 const encoder = new TextEncoder();
@@ -86,6 +86,66 @@ async function remoteFetch(url) {
   }
   throw new Error("Too many redirects.");
 }
+
+async function uploadRemoteMultipart(env,key,response,size,contentType) {
+  const PART_SIZE=16*1024*1024;
+  const initUrl=await presign(env,"POST",key,3600,{uploads:""});
+  const init=await fetch(initUrl,{method:"POST",headers:{"Content-Type":contentType}});
+  const initText=await init.text();
+  if(!init.ok) throw new Error("Backblaze could not start multipart upload ("+init.status+"): "+initText.slice(0,700));
+  const uploadId=xmlDecode((initText.match(/<UploadId>([\\s\\S]*?)<\\/UploadId>/)||[])[1]||"");
+  if(!uploadId) throw new Error("Backblaze did not return a multipart upload ID.");
+  const reader=response.body.getReader();
+  const parts=[];
+  let pending=null,pendingOffset=0,uploaded=0,partNumber=1;
+  try {
+    while(uploaded<size) {
+      const partLength=Math.min(PART_SIZE,size-uploaded);
+      const part=new Uint8Array(partLength);
+      let filled=0;
+      while(filled<partLength) {
+        if(!pending||pendingOffset>=pending.length) {
+          const next=await reader.read();
+          if(next.done) throw new Error("The source ended before its advertised Content-Length.");
+          pending=next.value;
+          pendingOffset=0;
+        }
+        const take=Math.min(partLength-filled,pending.length-pendingOffset);
+        part.set(pending.subarray(pendingOffset,pendingOffset+take),filled);
+        filled+=take;
+        pendingOffset+=take;
+      }
+      const partUrl=await presign(env,"PUT",key,3600,{partNumber:String(partNumber),uploadId});
+      const partResponse=await fetch(partUrl,{method:"PUT",headers:{"Content-Length":String(partLength)},body:part});
+      const partError=partResponse.ok?"":await partResponse.text();
+      if(!partResponse.ok) throw new Error("Backblaze rejected multipart part "+partNumber+" ("+partResponse.status+"): "+partError.slice(0,500));
+      const etag=partResponse.headers.get("ETag");
+      if(!etag) throw new Error("Backblaze did not return an ETag for multipart part "+partNumber+".");
+      parts.push({partNumber,etag});
+      uploaded+=partLength;
+      partNumber++;
+      if(partNumber>10000) throw new Error("The remote file requires too many multipart parts.");
+    }
+    if(pending&&pendingOffset<pending.length) throw new Error("The source returned more data than its advertised Content-Length.");
+    const extra=await reader.read();
+    if(!extra.done&&extra.value&&extra.value.length) throw new Error("The source returned more data than its advertised Content-Length.");
+    const xml='<CompleteMultipartUpload xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
+      +parts.map(p=>'<Part><PartNumber>'+p.partNumber+'</PartNumber><ETag>'+p.etag.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</ETag></Part>').join("")
+      +'</CompleteMultipartUpload>';
+    const completeUrl=await presign(env,"POST",key,3600,{uploadId});
+    const complete=await fetch(completeUrl,{method:"POST",headers:{"Content-Type":"application/xml"},body:xml});
+    const completeText=await complete.text();
+    if(!complete.ok||/<Error[ >]/i.test(completeText)) throw new Error("Backblaze could not complete the multipart upload ("+complete.status+"): "+completeText.slice(0,700));
+    return {parts:parts.length};
+  } catch(error) {
+    try {
+      const abortUrl=await presign(env,"DELETE",key,900,{uploadId});
+      await fetch(abortUrl,{method:"DELETE"});
+    } catch {}
+    throw error;
+  }
+}
+
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname;
   if(request.method==="OPTIONS") return new Response(null,{status:204});
@@ -171,11 +231,21 @@ async function handle(request,env) {
     let key=body.key||"remote-file";
     if(!validKey(key)) return json({error:"Invalid destination filename or folder."},400);
     const contentType=result.response.headers.get("Content-Type")||"application/octet-stream";
-    const putUrl=await presign(env,"PUT",key,3600);
-    const headers={"Content-Type":contentType,"Content-Length":String(result.size)};
-    const put=await fetch(putUrl,{method:"PUT",headers,body:result.response.body});
-    if(!put.ok) throw new Error("Transfer to Backblaze failed ("+put.status+").");
-    return json({key,size:result.size,contentType,source:result.url.href});
+    let multipart=false,parts=1;
+    if(result.size>64*1024*1024) {
+      const uploaded=await uploadRemoteMultipart(env,key,result.response,result.size,contentType);
+      multipart=true;
+      parts=uploaded.parts;
+    } else {
+      const putUrl=await presign(env,"PUT",key,3600);
+      const headers={"Content-Type":contentType,"Content-Length":String(result.size)};
+      const put=await fetch(putUrl,{method:"PUT",headers,body:result.response.body});
+      if(!put.ok) {
+        const detail=(await put.text()).slice(0,700);
+        throw new Error("Transfer to Backblaze failed ("+put.status+"): "+detail);
+      }
+    }
+    return json({key,size:result.size,contentType,source:result.url.href,multipart,parts});
   }
   return json({error:"Not found."},404);
 }
