@@ -87,28 +87,35 @@ async function remoteFetch(url) {
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname;
   if(request.method==="OPTIONS") return new Response(null,{status:204});
-  if(path==="/api/cors"&&request.method==="GET") {
+  if(path==="/api/cors"&&(request.method==="GET"||request.method==="POST")) {
     await verifyGoogle(request,env);
-    const corsUrl=await presign(env,"GET","",900,{"cors":""});
-    const r=await fetch(corsUrl);
-    const xml=await r.text();
-    if(!r.ok) throw new Error("Could not read bucket CORS configuration ("+r.status+"): "+xml.slice(0,500));
-    return json({corsXml:xml});
-  }
-  if(path==="/api/cors"&&request.method==="POST") {
-    await verifyGoogle(request,env);
-    const corsXml='<?xml version="1.0" encoding="UTF-8"?>' +
-      '<CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">' +
-      '<CORSRule>' +
-      '<AllowedOrigin>https://ludden.uk</AllowedOrigin>' +
-      '<AllowedMethod>PUT</AllowedMethod><AllowedMethod>GET</AllowedMethod><AllowedMethod>HEAD</AllowedMethod>' +
-      '<AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds>' +
-      '</CORSRule></CORSConfiguration>';
-    const corsUrl=await presign(env,"PUT","",900,{"cors":""});
-    const r=await fetch(corsUrl,{method:"PUT",headers:{"Content-Type":"application/xml"},body:corsXml});
-    const result=await r.text();
-    if(!r.ok) throw new Error("Could not update bucket CORS configuration ("+r.status+"): "+result.slice(0,500));
-    return json({updated:true});
+    const basic=btoa(env.B2_KEY_ID+":"+env.B2_SECRET);
+    const authResponse=await fetch("https://api.backblazeb2.com/b2api/v4/b2_authorize_account",{headers:{Authorization:"Basic "+basic}});
+    const authText=await authResponse.text();
+    if(!authResponse.ok) throw new Error("Backblaze Native API authorization failed ("+authResponse.status+"): "+authText.slice(0,500));
+    const auth=JSON.parse(authText);
+    const apiUrl=auth.apiInfo&&auth.apiInfo.storageApi&&auth.apiInfo.storageApi.apiUrl;
+    if(!apiUrl) throw new Error("Backblaze did not return a Native API URL.");
+    const listResponse=await fetch(apiUrl+"/b2api/v4/b2_list_buckets",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({accountId:auth.accountId,bucketId:"36b0147740d180c1ab280218"})});
+    const listText=await listResponse.text();
+    if(!listResponse.ok) throw new Error("Could not read bucket settings ("+listResponse.status+"): "+listText.slice(0,500));
+    const bucket=(JSON.parse(listText).buckets||[])[0];
+    if(!bucket) throw new Error("The configured Backblaze key cannot see the expected luddenuploads bucket.");
+    const currentRules=Array.isArray(bucket.corsRules)?bucket.corsRules:[];
+    if(request.method==="GET") return json({bucketName:bucket.bucketName,corsRules:currentRules,revision:bucket.revision});
+    const uploadRule={
+      corsRuleName:"luddenUploadPut",
+      allowedOrigins:["https://ludden.uk"],
+      allowedOperations:["s3_put_object"],
+      allowedHeaders:["*"],
+      exposeHeaders:["ETag"],
+      maxAgeSeconds:3600
+    };
+    const nextRules=[...currentRules.filter(rule=>rule.corsRuleName!=="luddenUploadPut"),uploadRule];
+    const updateResponse=await fetch(apiUrl+"/b2api/v4/b2_update_bucket",{method:"POST",headers:{Authorization:auth.authorizationToken,"Content-Type":"application/json"},body:JSON.stringify({accountId:auth.accountId,bucketId:bucket.bucketId,corsRules:nextRules,ifRevisionIs:bucket.revision})});
+    const updateText=await updateResponse.text();
+    if(!updateResponse.ok) throw new Error("Could not update bucket CORS rules ("+updateResponse.status+"): "+updateText.slice(0,700));
+    return json({updated:true,bucketName:bucket.bucketName,corsRules:nextRules});
   }
   if(path==="/api/me") {
     const p=await verifyGoogle(request,env);
