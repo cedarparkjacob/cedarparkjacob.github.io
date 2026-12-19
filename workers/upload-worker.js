@@ -93,7 +93,7 @@ async function uploadRemoteMultipart(env,key,response,size,contentType) {
   const init=await fetch(initUrl,{method:"POST",headers:{"Content-Type":contentType}});
   const initText=await init.text();
   if(!init.ok) throw new Error("Backblaze could not start multipart upload ("+init.status+"): "+initText.slice(0,700));
-  const uploadId=xmlDecode((initText.match(/<UploadId>([\\s\\S]*?)<\\/UploadId>/)||[])[1]||"");
+  const uploadId=xmlDecode((initText.match(/<UploadId>([\s\S]*?)<\/UploadId>/)||[])[1]||"");
   if(!uploadId) throw new Error("Backblaze did not return a multipart upload ID.");
   const reader=response.body.getReader();
   const parts=[];
