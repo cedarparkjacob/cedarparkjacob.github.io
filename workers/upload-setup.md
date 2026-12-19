@@ -19,8 +19,10 @@ In Worker Settings > Variables and Secrets, add these as secrets (except the end
 - `GOOGLE_CLIENT_ID` — OAuth 2.0 Web client ID.
 - `B2_KEY_ID` — a dedicated Backblaze application key ID.
 - `B2_SECRET` — its application key secret.
-- `B2_BUCKET` — the bucket name.
-- `B2_ENDPOINT` — the bucket's S3 endpoint hostname, e.g. `s3.us-west-004.backblazeb2.com` (use the actual endpoint shown in your Backblaze account).
+- `B2_BUCKET` — `luddenuploads`.
+- `B2_ENDPOINT` — `s3.us-west-004.backblazeb2.com`.
+- `B2_KEY_ID` — a dedicated Backblaze application key ID restricted to the `luddenuploads` bucket.
+- `B2_SECRET` — the matching application key secret.
 
 Create a dedicated Backblaze application key restricted to the target bucket. Give it list, read, write, and delete capabilities only if you want the page's browse/delete controls. Do not use the master application key.
 
@@ -43,14 +45,14 @@ Because browser uploads go directly to B2 using short-lived signed URLs, add a C
 - Allowed headers: `*`
 - Expose headers: `ETag`
 
-## 5. Public file URLs
+## 5. Private downloads
 
-The page's Copy URL helper currently uses the placeholder public download base `https://f005.backblazeb2.com/file/SET_PUBLIC_BUCKET_NAME/`. Replace the host and bucket name with the actual public download URL for your bucket, or change the helper if the bucket is private and you later add a signed-download endpoint.
+The bucket remains private. The file browser requests a short-lived (five-minute) presigned download URL from the Worker after Google authentication. No public bucket URL is exposed.
 
 ## Notes and limits
 
 - Browser-to-B2 uploads use presigned PUT requests, so the file body does not pass through a Cloudflare Worker. Single-request uploads are suitable for files up to the B2 S3 API's single PUT limit; large multi-gigabyte files should use multipart upload. This first version does not yet implement multipart/resume.
 - Remote URL transfer is limited to 5 GB and requires a public direct-download URL with a known Content-Length. It follows a limited number of redirects and rejects obvious private/local network addresses. Sites requiring cookies, login, JavaScript playback, or custom headers may not work.
 - The remote transfer streams through the Worker and may be subject to Cloudflare Worker execution/runtime limits. Test with representative file sizes before relying on very large transfers.
-- The file browser lists files/folders, copies public URLs, and deletes files. It does not yet rename files.
+- The file browser lists files/folders, creates short-lived private download links, and deletes files. It does not yet rename files.
 - The page only exposes the upload tool; it does not add a link to the public Ludden homepage.
