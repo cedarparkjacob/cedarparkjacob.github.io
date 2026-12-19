@@ -116,6 +116,12 @@ async function handle(request,env) {
     }
     return json({files,folders});
   }
+  if(path==="/api/download"&&request.method==="GET") {
+    await verifyGoogle(request,env);
+    const key=url.searchParams.get("key")||"";
+    if(!validKey(key)) return json({error:"Invalid file key."},400);
+    return json({url:await presign(env,"GET",key,300,{"response-content-disposition":"attachment"})});
+  }
   if(path==="/api/delete"&&request.method==="DELETE") {
     await verifyGoogle(request,env);
     const key=url.searchParams.get("key")||"";
