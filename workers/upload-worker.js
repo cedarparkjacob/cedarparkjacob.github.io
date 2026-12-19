@@ -30,8 +30,9 @@ async function verifyGoogle(request,env) {
   return p;
 }
 async function hmac(key,data) {
-  const k=await crypto.subtle.importKey("raw",key,"HMAC",{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  return new Uint8Array(await crypto.subtle.sign("HMAC",k,data));
+  const k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const input=typeof data==="string"?encoder.encode(data):data;
+  return new Uint8Array(await crypto.subtle.sign("HMAC",k,input));
 }
 async function sha(data) { return hex(await crypto.subtle.digest("SHA-256",typeof data==="string"?encoder.encode(data):data)); }
 async function signingKey(secret,date,region) {
