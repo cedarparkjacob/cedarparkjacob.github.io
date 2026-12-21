@@ -1,5 +1,5 @@
-// Worker version: 009 — increment this on every deployment.
-const WORKER_VERSION = "upload-worker-010";
+// Worker version: 011 — increment this on every deployment.
+const WORKER_VERSION = "upload-worker-011";
 const ALLOWED_EMAIL = "luddenjacob@gmail.com";
 const MAX_REMOTE_BYTES = 5 * 1024 * 1024 * 1024;
 const encoder = new TextEncoder();
@@ -219,7 +219,7 @@ async function handle(request,env) {
       const q={"list-type":"2","max-keys":"1000"}; if(token)q["continuation-token"]=token;
       const r=await fetch(await presign(env,"GET","",900,q)); if(!r.ok)throw new Error("Could not list folders ("+r.status+").");
       const xml=await r.text();
-      for(const m of xml.matchAll(/<Key>([\s\S]*?)<\/Key>/g)){const parts=xmlDecode(m[1]).replace(/\/$/,"").split("/");for(let i=1;i<parts.length;i++)folders.add(parts.slice(0,i).join("/"));}
+      for(const m of xml.matchAll(/<Key>([\s\S]*?)<\/Key>/g)){const raw=xmlDecode(m[1]),isFolderMarker=raw.endsWith("/"),parts=raw.replace(/\/$/,"").split("/").filter(Boolean);for(let i=1;i<=parts.length;i++){if(i<parts.length||isFolderMarker)folders.add(parts.slice(0,i).join("/"));}}
       if(!/<IsTruncated>true<\/IsTruncated>/.test(xml))break;
       token=xmlDecode((xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/)||[])[1]||""); if(!token)break;
     }
