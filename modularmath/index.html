@@ -66,7 +66,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDVyt8tqU56xxnUJ8IDMWG18Wzxojp6B00",authDomain:"crackpacks-484f3.firebaseapp.com",projectId:"crackpacks-484f3",storageBucket:"crackpacks-484f3.firebasestorage.app",messagingSenderId:"141583085779",appId:"1:141583085779:web:8ad47f1cde509d8c52e426"};
-const app=initializeApp(firebasebaseSafeConfig()); function firebasebaseSafeConfig(){return firebaseConfig}
+const app=initializeApp(firebaseConfig);
 const auth=getAuth(app),db=getFirestore(app);let user=null,testMode=false,mode="stopwatch",selected={},lastSelected={},session=null,tick=null;
 const $=id=>document.getElementById(id);
 const skills={
@@ -99,8 +99,7 @@ function pool(){
  for(const [id,vals] of Object.entries(selected)){
   if(!vals?.length)continue;
   const [parent,group]=id.split("::");
-  if(parent==="Arithmetic")out.push({parent,group,settings:vals});
-  else for(const subtype of vals)out.push({parent,group,subtype,settings:[subtype]});
+  for(const subtype of vals)out.push({parent,group,subtype,settings:[subtype]});
  }
  return out;
 }
@@ -110,23 +109,22 @@ function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t}retur
 function rational(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);return {n:n/g,d:d/g}}
 function ratText(r){return r.d===1?String(r.n):r.n+"/"+r.d}
 function arithmeticProblem(skill){
- const settings=skill.settings,sizes=settings.filter(x=>["1 digit","2 digit","3 digit"].includes(x));
- const size=sizes.length?sizes[rand(sizes.length)]:"1 digit",max=size==="1 digit"?9:size==="2 digit"?99:999;
- const negative=settings.includes("Negatives"),decimal=settings.includes("Decimals"),fraction=settings.includes("Fractions"),op=skill.group.toLowerCase();
+ const settings=skill.settings,size=settings[0]||"1 digit",max=size==="1 digit"?9:size==="2 digit"?99:size==="3 digit"?999:9;
+ const negative=size==="Negatives",decimal=size==="Decimals",fraction=size==="Fractions",op=skill.group.toLowerCase();
  let a,b,ans,q,symbol=op.includes("sub")?"−":op.includes("mult")?"×":op.includes("div")?"÷":"+";
  if(fraction){
   const d1=integer(9,2),d2=integer(9,2),n1=integer(max),n2=integer(max);
   const ra=rational(negative&&Math.random()<.35?-n1:n1,d1),rb=rational(negative&&Math.random()<.35?-n2:n2,d2);
   const A=ra.n*rb.d,B=rb.n*ra.d;
   const result=op.includes("sub")?rational(A-B,ra.d*rb.d):op.includes("mult")?rational(ra.n*rb.n,ra.d*rb.d):op.includes("div")?rational(ra.n*rb.d,ra.d*rb.n):rational(A+B,ra.d*rb.d);
-  return {q:ratText(ra)+" "+symbol+" "+ratText(rb),ans:result.n/result.d,skill:skill.group+" · "+settings.join(", "),subtypes:settings.map(x=>skill.group+" · "+x)};
+  return {q:ratText(ra)+" "+symbol+" "+ratText(rb),ans:result.n/result.d,skill:skill.group+" · "+size,subtypes:[skill.group+" · "+size]};
  }
  const make=()=>{let n=integer(max);if(negative&&Math.random()<.35)n=-n;if(decimal&&Math.random()<.55)n=Number((n/10).toFixed(1));return n};
  a=make();b=make();
  if(op.includes("div")){b=integer(Math.min(max,12));a=integer(Math.min(max,30))*b;if(decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}}
  if(op.includes("mult")&&decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}
  ans=op.includes("sub")?a-b:op.includes("mult")?a*b:op.includes("div")?a/b:a+b;
- return {q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+settings.join(", "),subtypes:settings.map(x=>skill.group+" · "+x)};
+ return {q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+size,subtypes:[skill.group+" · "+size]};
 }
 function equationProblem(skill){
  const s=skill.subtype,g=skill.group;
@@ -140,18 +138,33 @@ function equationProblem(skill){
   return {q:a+".5x = "+(a*1.5*x),ans:x,skill:g+" · "+s};
  }
  if(g==="Quadratic"){
-  const x1=integer(9,-6),x2=integer(9,-6),sum=x1+x2,prod=x1*x2;
-  if(s==="Discriminant")return {q:"Discriminant of x² − "+sum+"x + "+prod+" = 0",ans:sum*sum-4*prod,skill:g+" · "+s};
-  if(s==="Completing the square")return {q:"x² − "+(2*x1)+"x + "+(x1*x1)+" = 0",ans:x1,skill:g+" · "+s};
-  return {q:"x² − "+sum+"x + "+prod+" = 0 (smaller root)",ans:Math.min(x1,x2),skill:g+" · "+s};
+  let a=integer(5,1),r1=integer(8,-6),r2=integer(8,-6);
+  if(r1===r2)r2+=integer(3,1);
+  const b=-a*(r1+r2),c=a*r1*r2,disc=b*b-4*a*c;
+  const signed=n=>n<0?" − "+Math.abs(n):" + "+n;
+  const equation=a+"x²"+signed(b)+"x"+signed(c)+" = 0";
+  if(s==="Discriminant")return {q:"Find the discriminant: "+equation,ans:disc,skill:g+" · "+s};
+  if(s==="Completing the square")return {q:"Solve by completing the square: "+equation+" (smaller root)",ans:Math.min(r1,r2),skill:g+" · "+s};
+  if(s==="Quadratic formula")return {q:"Use the quadratic formula: "+equation+" (smaller root)",ans:Math.min(r1,r2),skill:g+" · "+s};
+  return {q:"Factor and solve: "+equation+" (smaller root)",ans:Math.min(r1,r2),skill:g+" · "+s};
  }
  if(g==="Systems"){
-  const x=integer(8,-5),y=integer(8,-5);
-  return {q:"x + y = "+(x+y)+"; x − y = "+(x-y)+" (find x)",ans:x,skill:g+" · "+s};
+  const x=integer(7,-5),y=integer(7,-5),z=integer(5,-3);
+  const a=integer(4,1),b=integer(4,1),c=integer(4,1);
+  if(s==="Three variables"){
+   const d=integer(4,1),e=integer(4,1),f=integer(4,1);
+   return {q:a+"x + "+b+"y + "+c+"z = "+(a*x+b*y+c*z)+"; "+b+"x − "+a+"y + "+d+"z = "+(b*x-a*y+d*z)+"; "+c+"x + "+d+"y − "+e+"z = "+(c*x+d*y-e*z)+" (find z)",ans:z,skill:g+" · "+s};
+  }
+  const u=a*x+b*y,v=c*x+d*y;
+  if(s==="Substitution")return {q:"Solve by substitution: "+a+"x + "+b+"y = "+u+"; y = "+y+" (find x)",ans:x,skill:g+" · "+s};
+  if(s==="Elimination")return {q:"Solve by elimination: "+a+"x + "+b+"y = "+u+"; "+a+"x − "+b+"y = "+(a*x-b*y)+" (find x)",ans:x,skill:g+" · "+s};
+  return {q:"Solve the system: x + y = "+(x+y)+"; x − y = "+(x-y)+" (find x)",ans:x,skill:g+" · "+s};
  }
  if(g==="Inequalities"){
-  const n=integer(10,1);
-  return s==="Absolute value"?{q:"For |x| ≤ "+n+", give the upper bound",ans:n,skill:g+" · "+s}:{q:"Smallest integer satisfying x ≥ "+n,ans:n,skill:g+" · "+s};
+  const n=integer(10,1),m=integer(8,1);
+  if(s==="Absolute value")return {q:"For |x| ≤ "+n+", give the upper bound",ans:n,skill:g+" · "+s};
+  if(s==="Compound")return {q:"How many integers satisfy "+n+" < x ≤ "+(n+m)+"?",ans:m,skill:g+" · "+s};
+  return {q:"Smallest integer satisfying x ≥ "+n,ans:n,skill:g+" · "+s};
  }
  return null;
 }
