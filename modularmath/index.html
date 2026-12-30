@@ -91,7 +91,7 @@ onAuthStateChanged(auth,u=>{if(u&&!testMode)enter(u.email||"Signed in")});
 $("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginmsg").textContent=e.message}};
 $("signup").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginmsg").textContent=e.message}};
 $("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginmsg").textContent=e.message}};
-$("testlogin").onclick=()=>enter("Testing mode",true);
+$("testlogin").addEventListener("click",e=>{e.preventDefault();try{enter("Testing mode",true)}catch(err){console.error("Testing mode failed to start",err);$("loginmsg").textContent="Could not start testing mode: "+(err?.message||String(err))}});
 $("logout").onclick=async()=>{if(testMode){testMode=false;show("login");$("logout").classList.add("hidden");$("who").textContent=""}else await signOut(auth)};
 document.querySelectorAll(".modechoice").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".modechoice").forEach(x=>x.classList.toggle("active",x===b));$("modeLabel").textContent=mode==="stopwatch"?"Number of problems":"Time (seconds)";$("modeValue").value=mode==="stopwatch"?20:60});
 function pool(){
