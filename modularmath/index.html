@@ -198,7 +198,7 @@ function makeProblem(){
  if(s==="Cube roots")return {q:"∛"+(n*n*n),ans:n,skill:g+" · "+s};
  if(s==="Simplifying radicals"){
   const outside=integer(5,2),inside=integer(10,2);
-  return {q:"√"+(outside*outside*inside*inside*2),ans:outside*inside*Math.sqrt(2),skill:g+" · "+s};
+  return {q:"Simplify √"+(outside*outside*inside*inside*2)+" (give the coefficient of √2)",ans:outside*inside,skill:g+" · "+s};
  }
  return {q:"√"+(n*n),ans:n,skill:g+" · "+s};
 }
