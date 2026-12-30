@@ -152,8 +152,7 @@ function equationProblem(skill){
   const x=integer(7,-5),y=integer(7,-5),z=integer(5,-3);
   const a=integer(4,1),b=integer(4,1),c=integer(4,1);
   if(s==="Three variables"){
-   const d=integer(4,1),e=integer(4,1),f=integer(4,1);
-   return {q:a+"x + "+b+"y + "+c+"z = "+(a*x+b*y+c*z)+"; "+b+"x − "+a+"y + "+d+"z = "+(b*x-a*y+d*z)+"; "+c+"x + "+d+"y − "+e+"z = "+(c*x+d*y-e*z)+" (find z)",ans:z,skill:g+" · "+s};
+   return {q:"x + y + z = "+(x+y+z)+"; 2x − y + z = "+(2*x-y+z)+"; x + 2y − z = "+(x+2*y-z)+" (find z)",ans:z,skill:g+" · "+s};
   }
   const u=a*x+b*y,v=c*x+d*y;
   if(s==="Substitution")return {q:"Solve by substitution: "+a+"x + "+b+"y = "+u+"; y = "+y+" (find x)",ans:x,skill:g+" · "+s};
@@ -175,15 +174,33 @@ function makeProblem(){
  if(skill.parent==="Equations")return equationProblem(skill);
  const s=skill.subtype,g=skill.group;
  if(g==="Operations"){
-  const a=integer(12),b=integer(12),op=s==="Subtract"?"−":s==="Multiply"?"×":s==="Divide"?"÷":"+";
-  return {q:a+" "+op+" "+b,ans:op==="−"?a-b:op==="×"?a*b:op==="÷"?a/b:a+b,skill:g+" · "+s};
+  let a=integer(9,1),b=integer(9,1),d1=integer(9,2),d2=integer(9,2);
+  if(s==="Unlike denominators"&&d1===d2)d2=d2===9?8:d2+1;
+  if(s==="Mixed numbers"){a=integer(5,1)*d1+integer(d1-1,1);b=integer(4,1)*d2+integer(d2-1,1)}
+  const ra=rational(a,d1),rb=rational(b,d2),op=s==="Subtract"?"−":s==="Multiply"?"×":s==="Divide"?"÷":"+";
+  const numerator=op==="−"?ra.n*rb.d-rb.n*ra.d:op==="×"?ra.n*rb.n:op==="÷"?ra.n*rb.d:ra.n*rb.d+rb.n*ra.d;
+  const denominator=op==="−"||op==="+"?ra.d*rb.d:op==="×"?ra.d*rb.d:ra.d*rb.n;
+  const result=rational(numerator,denominator);
+  const show=(r)=>{const whole=Math.trunc(r.n/r.d),rem=Math.abs(r.n%r.d);return s==="Mixed numbers"&&rem?whole+" "+rem+"/"+r.d:ratText(r)};
+  return {q:show(ra)+" "+op+" "+show(rb),ans:result.n/result.d,skill:g+" · "+s};
  }
  if(g==="Exponents"){
   const base=integer(7,2),power=s==="Negative exponents"?-integer(3):s==="Zero exponents"?0:integer(4);
-  return {q:base+"^"+power,ans:Math.pow(base,power),skill:g+" · "+s};
+  if(s==="Exponent rules"){
+   const p=integer(4,1),q=integer(3,1);
+   return {q:base+"^"+p+" × "+base+"^"+q+" (write as a single power; give exponent)",ans:p+q,skill:g+" · "+s};
+  }
+  if(s==="Positive exponents")return {q:base+"^"+power,ans:Math.pow(base,power),skill:g+" · "+s};
+  if(s==="Negative exponents")return {q:base+"^("+power+") (give decimal value)",ans:Math.pow(base,power),skill:g+" · "+s};
+  return {q:base+"^0",ans:1,skill:g+" · "+s};
  }
  const n=integer(12,2);
- return {q:s==="Cube roots"?"∛"+(n*n*n):"√"+(n*n),ans:n,skill:g+" · "+s};
+ if(s==="Cube roots")return {q:"∛"+(n*n*n),ans:n,skill:g+" · "+s};
+ if(s==="Simplifying radicals"){
+  const outside=integer(5,2),inside=integer(10,2);
+  return {q:"√"+(outside*outside*inside*inside*2),ans:outside*inside*Math.sqrt(2),skill:g+" · "+s};
+ }
+ return {q:"√"+(n*n),ans:n,skill:g+" · "+s};
 }
 function fmt(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function updateStats(){const elapsed=Math.floor((Date.now()-session.start)/1000);$("clock").textContent=fmt(session.mode==="countdown"?Math.max(0,session.limit-elapsed):elapsed);$("streak").textContent="Streak "+session.streak+" · Best "+session.best;$("modeStat").textContent=session.mode==="stopwatch"?"Problem "+(session.done+1)+" / "+session.limit:session.mode==="countdown"?"Correct "+session.correct+" · Wrong "+session.wrong:"Answered "+session.done}
