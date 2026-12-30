@@ -185,7 +185,7 @@ function equationProblem(skill){
   const roots=[small,large];
   if(s==="Completing the square")return result("Solve by completing the square: "+equation+" (enter the smaller root)",small,skill);
   if(s==="Quadratic formula")return result("Use the quadratic formula: "+equation+" (enter the larger root)",large,skill);
-  return result("Factor and solve: "+equation+" (enter the "+pick(["smaller","larger"])+" root)",pick([small,large]),skill);
+  const root=pick([small,large]);return result("Factor and solve: "+equation+" (enter the "+(root===small?"smaller":"larger")+" root)",root,skill);
  }
  if(g==="Systems"){
   const x=integer(level===1?5:level===2?9:15,-(level===1?5:level===2?9:15)),y=integer(level===1?5:level===2?9:15,-(level===1?5:level===2?9:15));
