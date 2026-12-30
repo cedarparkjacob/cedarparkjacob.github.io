@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ModularMath</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#1a2430;--panel2:#222f3d;--line:#344454;--ink:#f2f6fa;--muted:#9eafbf;--accent:#7dd3fc;--good:#72d6a0;--bad:#ff8989}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer}button.primary{background:var(--accent);color:#10202b;border:0;font-weight:750}button:disabled{opacity:.4}
+#app{height:100dvh;width:100%;display:flex;flex-direction:column;padding:clamp(10px,2vw,22px);gap:12px;max-width:1200px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;min-height:38px}h1{font-size:clamp(20px,3vw,27px);margin:0;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 8px}h3{font-size:15px;margin:0}.muted,.hint{color:var(--muted)}.hint{font-size:12px}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px);width:min(100%,900px);max-height:100%;overflow:auto}
+#login{width:min(100%,420px)}.field{width:100%;background:#101923;color:var(--ink);border:1px solid var(--line);padding:12px;border-radius:10px;margin:5px 0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.hidden{display:none!important}
+#setup{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;height:100%;max-height:100%}.skillbox,.modebox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:0;overflow:auto}
+.skillgroup{border-bottom:1px solid var(--line);padding:9px 0}.skillhead{display:flex;align-items:center;gap:8px}.skillhead label{font-weight:700;flex:1}.children{padding:7px 0 2px 26px;display:flex;flex-wrap:wrap;gap:7px}
+.check{display:inline-flex;align-items:center;gap:6px;background:#111b25;border:1px solid var(--line);padding:7px 9px;border-radius:9px;font-size:13px}.check input{accent-color:var(--accent);width:16px;height:16px}
+.modechoice{display:block;width:100%;text-align:left;margin:7px 0}.modechoice.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.modefields{margin:12px 0}.modefields input{width:100%;max-width:180px}.startrow{margin-top:16px}
+#practice{width:min(100%,760px);height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.problem{font-size:clamp(42px,10vw,90px);font-weight:750;text-align:center;letter-spacing:-.04em;margin:8px 0}
+.answer{height:52px;border-radius:12px;border:1px solid var(--line);background:#0d151e;color:var(--ink);font-size:26px;text-align:center;width:100%;max-width:340px;margin:0 auto;display:block}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,440px);margin:0 auto}.keypad button{font-size:clamp(18px,3vw,25px);padding:clamp(10px,2vh,17px)}.keypad .enter{background:var(--accent);color:#10202b;font-weight:800}
+.feedback{text-align:center;min-height:22px;font-weight:650}.foot{display:flex;justify-content:space-between;gap:8px;align-items:center}
+@media(max-width:680px){#app{padding:9px;gap:8px}#setup{grid-template-columns:1fr;grid-template-rows:minmax(0,1.35fr) minmax(0,.9fr);gap:8px}.skillbox,.modebox{padding:11px;border-radius:14px}.children{gap:5px}.check{padding:5px 7px;font-size:12px}.modebox{overflow:auto}.panel{padding:14px}header{min-height:30px}}
+</style>
+</head>
+<body><div id="app">
+<header><h1>Modular<span style="color:var(--accent)">Math</span></h1><div class="actions"><span id="who" class="hint"></span><button id="logout" class="hidden">Sign out</button></div></header>
+<main>
+<section id="login" class="panel">
+<h2>Welcome to ModularMath</h2><p class="muted">Sign in to choose your practice skills and track progress.</p>
+<label class="hint" for="email">Email</label><input id="email" class="field" type="email" autocomplete="username" placeholder="you@example.com">
+<label class="hint" for="password">Password</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button class="primary" id="signin">Sign in</button><button id="signup">Create account</button></div>
+<div style="height:12px"></div><button id="google" style="width:100%">Continue with Google</button>
+<div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
+<button id="testlogin" style="width:100%">Enter testing mode</button><p class="hint">Testing mode is a temporary local-only login for building and checking the experience. It is not a secure account and does not sync across devices.</p>
+<p id="loginmsg" class="hint" role="status"></p>
+</section>
+<section id="setup" class="hidden">
+<div class="skillbox"><div class="row"><div><h2>Choose skills</h2><div class="hint">Select a parent to start with its simplest settings.</div></div><button id="allclear">Clear</button></div><div id="skilltree"></div></div>
+<div class="modebox"><h2>Practice mode</h2>
+<button class="modechoice active" data-mode="stopwatch"><b>Stopwatch</b><div class="hint">Complete a set number of problems; measure your time.</div></button>
+<button class="modechoice" data-mode="countdown"><b>Countdown</b><div class="hint">Solve as many as possible before time runs out.</div></button>
+<button class="modechoice" data-mode="endless"><b>Endless streak</b><div class="hint">Keep answering correctly. One mistake resets your streak.</div></button>
+<div id="modefields" class="modefields"><label class="hint" id="modeLabel">Number of problems</label><input id="modeValue" class="field" type="number" min="1" max="999" value="20"></div>
+<div class="startrow"><div id="selectionSummary" class="hint">No skills selected</div><button id="start" class="primary" style="width:100%;margin-top:10px">Start practice</button></div>
+</div>
+</section>
+<section id="practice" class="hidden">
+<div class="stats"><span id="modeStat">Problem 1 / 20</span><span id="clock">00:00</span><span id="streak">Streak 0 · Best 0</span></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px"><div id="skillLabel" class="hint" style="text-align:center"></div><div id="problem" class="problem">8 + 4</div><input id="answer" class="answer" readonly aria-label="Your answer" placeholder="Answer"><div id="feedback" class="feedback"></div>
+<div class="keypad">
+<button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="back">⌫</button>
+<button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="-">±</button>
+<button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key=".">.</button>
+<button data-key="0">0</button><button data-key="/">/</button><button data-key="clear">C</button><button class="enter" data-key="enter">↵</button>
+</div></div>
+<div class="foot"><button id="quit">End session</button><button id="skip">Skip (wrong)</button></div>
+</section>
+<section id="results" class="panel hidden"><h2>Session complete</h2><div id="resultText"></div><div id="breakdown"></div><button class="primary" id="again">Back to setup</button></section>
+</main></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDVyt8tqU56xxnUJ8IDMWG18Wzxojp6B00",authDomain:"crackpacks-484f3.firebaseapp.com",projectId:"crackpacks-484f3",storageBucket:"crackpacks-484f3.firebasestorage.app",messagingSenderId:"141583085779",appId:"1:141583085779:web:8ad47f1cde509d8c52e426"};
+const app=initializeApp(firebasebaseSafeConfig()); function firebasebaseSafeConfig(){return firebaseConfig}
+const auth=getAuth(app),db=getFirestore(app);let user=null,testMode=false,mode="stopwatch",selected={},lastSelected={},session=null,tick=null;
+const $=id=>document.getElementById(id);
+const skills={
+ Arithmetic:{Addition:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"],Subtraction:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"],Multiplication:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"],Division:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"]},
+ Equations:{Linear:["One-step","Two-step","Variables on both sides","Distributive property","Fractions","Decimals"],Quadratic:["Factoring","Quadratic formula","Completing the square","Discriminant"],Systems:["Two variables","Three variables","Substitution","Elimination"],Inequalities:["Linear","Compound","Absolute value"]},
+ Fractions:{Operations:["Add","Subtract","Multiply","Divide","Mixed numbers","Unlike denominators"]},
+ "Exponents & radicals":{Exponents:["Positive exponents","Negative exponents","Zero exponents","Exponent rules"],Radicals:["Square roots","Cube roots","Simplifying radicals"]}
+};
+const key=(a,b)=>a+"::"+b;
+function show(id){["login","setup","practice","results"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function saveLocal(){if(testMode){localStorage.setItem("mm-test",JSON.stringify({selected,lastSelected,stats:session?.stats||{}}));return}}
+function renderSkills(){let html="";for(const [parent,groups] of Object.entries(skills)){html+=`<div class="skillgroup"><div class="skillhead"><input type="checkbox" data-parent="${parent}" id="p-${parent}" ${Object.keys(groups).some(g=>(selected[key(parent,g)]||[]).length)?"checked":""}><label for="p-${parent}">${parent}</label></div>`;for(const [group,items] of Object.entries(groups)){const id=key(parent,group),vals=selected[id]||[];html+=`<div class="skillhead" style="padding:7px 0 0 20px"><input type="checkbox" data-group="${id}" id="g-${id}" ${vals.length?"checked":""}><label for="g-${id}" style="font-weight:600">${group}</label><button data-expand="${id}" style="padding:3px 9px">▾</button></div><div class="children" id="c-${id}">`;for(const item of items)html+=`<label class="check"><input type="checkbox" data-item="${id}" value="${item}" ${vals.includes(item)?"checked":""}>${item}</label>`;html+="</div>"}html+="</div>"}$("skilltree").innerHTML=html;updateSummary()}
+function updateSummary(){let n=Object.values(selected).reduce((s,a)=>s+a.length,0);$("selectionSummary").textContent=n?n+" subtypes selected":"No skills selected"}
+function setParent(parent,on){for(const group of Object.keys(skills[parent])){const id=key(parent,group);if(on){selected[id]=lastSelected[id]?.length?[...lastSelected[id]]:[skills[parent][group][0]]}else{if(selected[id]?.length)lastSelected[id]=[...selected[id]];selected[id]=[]}}renderSkills();saveLocal()}
+$("skilltree").addEventListener("change",e=>{const t=e.target;if(t.dataset.parent){setParent(t.dataset.parent,t.checked);return}if(t.dataset.group){const id=t.dataset.group.split("::");const p=id[0],g=id[1];selected[t.dataset.group]=t.checked?(lastSelected[t.dataset.group]?.length?[...lastSelected[t.dataset.group]]:[skills[p][g][0]]):[];if(!t.checked)lastSelected[t.dataset.group]=[...(selected[t.dataset.group]||[])];renderSkills();return}if(t.dataset.item){const id=t.dataset.item;selected[id]=[...$("c-"+id).querySelectorAll("input:checked")].map(x=>x.value);lastSelected[id]=[...selected[id]];renderSkills();saveLocal()}});
+$("skilltree").addEventListener("click",e=>{const id=e.target.dataset.expand;if(id){const c=$("c-"+id);c.classList.toggle("hidden");e.target.textContent=c.classList.contains("hidden")?"▸":"▾"}});
+$("allclear").onclick=()=>{selected={};renderSkills();saveLocal()};
+function persist(){if(testMode)saveLocal();else if(user){setDoc(doc(db,"users",user.uid,"modularmath","profile"),{selected,lastSelected,updatedAt:Date.now()},{merge:true}).catch(e=>console.warn(e))}}
+function enter(userLabel,isTest=false){testMode=isTest;user=isTest?null:user; $("who").textContent=userLabel; $("logout").classList.remove("hidden");$("loginmsg").textContent="";show("setup");if(isTest){const s=JSON.parse(localStorage.getItem("mm-test")||"{}");selected=s.selected||{};lastSelected=s.lastSelected||{}}renderSkills();if(user)loadProfile()}
+async function loadProfile(){try{const s=await getDoc(doc(db,"users",user.uid,"modularmath","profile"));if(s.exists()){selected=s.data().selected||{};lastSelected=s.data().lastSelected||{};renderSkills()}}catch(e){console.warn(e)}}
+onAuthStateChanged(auth,u=>{if(u&&!testMode)enter(u.email||"Signed in")});
+$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginmsg").textContent=e.message}};
+$("signup").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginmsg").textContent=e.message}};
+$("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginmsg").textContent=e.message}};
+$("testlogin").onclick=()=>enter("Testing mode",true);
+$("logout").onclick=async()=>{if(testMode){testMode=false;show("login");$("logout").classList.add("hidden");$("who").textContent=""}else await signOut(auth)};
+document.querySelectorAll(".modechoice").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".modechoice").forEach(x=>x.classList.toggle("active",x===b));$("modeLabel").textContent=mode==="stopwatch"?"Number of problems":"Time (seconds)";$("modeValue").value=mode==="stopwatch"?20:60});
+function pool(){const out=[];for(const [id,vals] of Object.entries(selected)){for(const subtype of vals){const [parent,group]=id.split("::");if(parent==="Arithmetic")out.push({group,subtype});else if(parent==="Equations")out.push({group,subtype});else out.push({group,subtype})}}return out}
+function rand(n){return Math.floor(Math.random()*n)}
+function makeProblem(){const list=pool();const skill=list[rand(list.length)]||{group:"Addition",subtype:"1 digit"};let max=skill.subtype==="1 digit"?9:skill.subtype==="2 digit"?99:skill.subtype==="3 digit"?999:9,a,b,op=skill.group.toLowerCase();if(op.includes("sub")){a=rand(max)+1;b=rand(max)+1}else if(op.includes("mult")){max=skill.subtype==="1 digit"?9:skill.subtype==="2 digit"?12:30;a=rand(max)+1;b=rand(max)+1}else if(op.includes("div")){b=rand(9)+1;a=b*(rand(12)+1)}else{a=rand(max)+1;b=rand(max)+1}
+if(skill.subtype==="Negatives"){if(Math.random()<.5)a=-a;if(Math.random()<.5)b=-b}
+let symbol=op.includes("sub")?"−":op.includes("mult")?"×":op.includes("div")?"÷":"+";
+if(skill.group==="Linear"){a=rand(9)+1;b=rand(20)+1;symbol="x + "+a+" =";return{q:symbol+" "+b,ans:b-a,skill:skill.group+" · "+skill.subtype}}
+if(skill.group==="Quadratic"){a=rand(8)+1;b=rand(8)+1;return{q:"x² − "+(a+b)+"x + "+(a*b)+" = 0  (smaller root)",ans:Math.min(a,b),skill:skill.group+" · "+skill.subtype}}
+let ans=symbol==="−"?a-b:symbol==="×"?a*b:symbol==="÷"?a/b:a+b;return{q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+skill.subtype}}
+function fmt(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function updateStats(){const elapsed=Math.floor((Date.now()-session.start)/1000);$("clock").textContent=fmt(session.mode==="countdown"?Math.max(0,session.limit-elapsed):elapsed);$("streak").textContent="Streak "+session.streak+" · Best "+session.best;$("modeStat").textContent=session.mode==="stopwatch"?"Problem "+(session.done+1)+" / "+session.limit:session.mode==="countdown"?"Correct "+session.correct+" · Wrong "+session.wrong:"Answered "+session.done}
+function next(){session.problem=makeProblem();$("problem").textContent=session.problem.q;$("skillLabel").textContent=session.problem.skill;$("answer").value="";$("feedback").textContent="";updateStats()}
+function finish(){clearInterval(tick);show("results");const total=session.correct+session.wrong;$("resultText").innerHTML=`<p><b>${session.correct}</b> correct · <b>${session.wrong}</b> incorrect · ${total?Math.round(session.correct/total*100):0}% accuracy</p><p>Best streak: ${session.best} · Time: ${fmt(Math.floor((Date.now()-session.start)/1000))}</p>`;const rows=Object.entries(session.bySkill).map(([k,v])=>`<p>${k}: ${v.c}/${v.c+v.w} correct (${v.c+v.w?Math.round(v.c/(v.c+v.w)*100):0}%)</p>`).join("");$("breakdown").innerHTML="<h3>Accuracy by subtype</h3>"+(rows||"<p>No answers recorded.</p>");}
+function mark(ok,skipped=false){const p=session.problem,k=p.skill;session.bySkill[k]??={c:0,w:0};if(ok){session.correct++;session.streak++;session.best=Math.max(session.best,session.streak);session.bySkill[k].c++}else{session.wrong++;session.streak=0;session.bySkill[k].w++}session.done++;$("feedback").textContent=ok?"Correct":skipped?"Skipped · counted wrong":"Not quite";if(session.mode==="stopwatch"&&session.done>=session.limit){finish();return}if(session.mode==="endless"&&!ok){updateStats();setTimeout(next,350);return}if(session.mode==="countdown"&&Date.now()-session.start>=session.limit*1000){finish();return}setTimeout(next,250);updateStats()}
+function submit(){if(!$("answer").value)return;const v=Number($("answer").value);mark(Math.abs(v-session.problem.ans)<1e-8)}
+document.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,a=$("answer");if(k==="enter")submit();else if(k==="clear")a.value="";else if(k==="back")a.value=a.value.slice(0,-1);else if(k==="-")a.value=a.value.startsWith("-")?a.value.slice(1):"-"+a.value;else if(k==="/"||k==="."){if(!a.value.includes(k))a.value+=k}else a.value+=k});
+$("skip").onclick=()=>mark(false,true);$("quit").onclick=finish;$("again").onclick=()=>{persist();show("setup")};
+$("start").onclick=()=>{if(!pool().length){$("selectionSummary").textContent="Select at least one skill first.";return}const limit=Math.max(1,Math.min(999,Number($("modeValue").value)||20));session={mode,limit,start:Date.now(),done:0,correct:0,wrong:0,streak:0,best:0,bySkill:{}};persist();show("practice");next();clearInterval(tick);tick=setInterval(()=>{updateStats();if(session.mode==="countdown"&&Date.now()-session.start>=session.limit*1000)finish()},250)};
+</script></body></html>
