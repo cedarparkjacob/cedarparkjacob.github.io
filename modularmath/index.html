@@ -94,14 +94,84 @@ $("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvi
 $("testlogin").onclick=()=>enter("Testing mode",true);
 $("logout").onclick=async()=>{if(testMode){testMode=false;show("login");$("logout").classList.add("hidden");$("who").textContent=""}else await signOut(auth)};
 document.querySelectorAll(".modechoice").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".modechoice").forEach(x=>x.classList.toggle("active",x===b));$("modeLabel").textContent=mode==="stopwatch"?"Number of problems":"Time (seconds)";$("modeValue").value=mode==="stopwatch"?20:60});
-function pool(){const out=[];for(const [id,vals] of Object.entries(selected)){for(const subtype of vals){const [parent,group]=id.split("::");if(parent==="Arithmetic")out.push({group,subtype});else if(parent==="Equations")out.push({group,subtype});else out.push({group,subtype})}}return out}
+function pool(){
+ const out=[];
+ for(const [id,vals] of Object.entries(selected)){
+  if(!vals?.length)continue;
+  const [parent,group]=id.split("::");
+  if(parent==="Arithmetic")out.push({parent,group,settings:vals});
+  else for(const subtype of vals)out.push({parent,group,subtype,settings:[subtype]});
+ }
+ return out;
+}
 function rand(n){return Math.floor(Math.random()*n)}
-function makeProblem(){const list=pool();const skill=list[rand(list.length)]||{group:"Addition",subtype:"1 digit"};let max=skill.subtype==="1 digit"?9:skill.subtype==="2 digit"?99:skill.subtype==="3 digit"?999:9,a,b,op=skill.group.toLowerCase();if(op.includes("sub")){a=rand(max)+1;b=rand(max)+1}else if(op.includes("mult")){max=skill.subtype==="1 digit"?9:skill.subtype==="2 digit"?12:30;a=rand(max)+1;b=rand(max)+1}else if(op.includes("div")){b=rand(9)+1;a=b*(rand(12)+1)}else{a=rand(max)+1;b=rand(max)+1}
-if(skill.subtype==="Negatives"){if(Math.random()<.5)a=-a;if(Math.random()<.5)b=-b}
-let symbol=op.includes("sub")?"−":op.includes("mult")?"×":op.includes("div")?"÷":"+";
-if(skill.group==="Linear"){a=rand(9)+1;b=rand(20)+1;symbol="x + "+a+" =";return{q:symbol+" "+b,ans:b-a,skill:skill.group+" · "+skill.subtype}}
-if(skill.group==="Quadratic"){a=rand(8)+1;b=rand(8)+1;return{q:"x² − "+(a+b)+"x + "+(a*b)+" = 0  (smaller root)",ans:Math.min(a,b),skill:skill.group+" · "+skill.subtype}}
-let ans=symbol==="−"?a-b:symbol==="×"?a*b:symbol==="÷"?a/b:a+b;return{q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+skill.subtype}}
+function integer(max,min=1){return rand(max-min+1)+min}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t}return a||1}
+function rational(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);return {n:n/g,d:d/g}}
+function ratText(r){return r.d===1?String(r.n):r.n+"/"+r.d}
+function arithmeticProblem(skill){
+ const settings=skill.settings,sizes=settings.filter(x=>["1 digit","2 digit","3 digit"].includes(x));
+ const size=sizes.length?sizes[rand(sizes.length)]:"1 digit",max=size==="1 digit"?9:size==="2 digit"?99:999;
+ const negative=settings.includes("Negatives"),decimal=settings.includes("Decimals"),fraction=settings.includes("Fractions"),op=skill.group.toLowerCase();
+ let a,b,ans,q,symbol=op.includes("sub")?"−":op.includes("mult")?"×":op.includes("div")?"÷":"+";
+ if(fraction){
+  const d1=integer(9,2),d2=integer(9,2),n1=integer(max),n2=integer(max);
+  const ra=rational(negative&&Math.random()<.35?-n1:n1,d1),rb=rational(negative&&Math.random()<.35?-n2:n2,d2);
+  const A=ra.n*rb.d,B=rb.n*ra.d;
+  const result=op.includes("sub")?rational(A-B,ra.d*rb.d):op.includes("mult")?rational(ra.n*rb.n,ra.d*rb.d):op.includes("div")?rational(ra.n*rb.d,ra.d*rb.n):rational(A+B,ra.d*rb.d);
+  return {q:ratText(ra)+" "+symbol+" "+ratText(rb),ans:result.n/result.d,skill:skill.group+" · "+settings.join(", ")};
+ }
+ const make=()=>{let n=integer(max);if(negative&&Math.random()<.35)n=-n;if(decimal&&Math.random()<.55)n=Number((n/10).toFixed(1));return n};
+ a=make();b=make();
+ if(op.includes("div")){b=integer(Math.min(max,12));a=integer(Math.min(max,30))*b;if(decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}}
+ if(op.includes("mult")&&decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}
+ ans=op.includes("sub")?a-b:op.includes("mult")?a*b:op.includes("div")?a/b:a+b;
+ return {q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+settings.join(", ")};
+}
+function equationProblem(skill){
+ const s=skill.subtype,g=skill.group;
+ if(g==="Linear"){
+  const x=integer(12,-8),a=integer(9,1),b=integer(15,-10);
+  if(s==="One-step")return {q:"x + "+a+" = "+(x+a),ans:x,skill:g+" · "+s};
+  if(s==="Two-step")return {q:a+"x + "+b+" = "+(a*x+b),ans:x,skill:g+" · "+s};
+  if(s==="Variables on both sides")return {q:(a+3)+"x − "+a+" = "+(3*x+3),ans:x,skill:g+" · "+s};
+  if(s==="Distributive property")return {q:a+"(x + "+b+") = "+(a*(x+b)),ans:x,skill:g+" · "+s};
+  if(s==="Fractions")return {q:"(x + "+a+") / 2 = "+((x+a)/2),ans:x,skill:g+" · "+s};
+  return {q:a+".5x = "+(a*1.5*x),ans:x,skill:g+" · "+s};
+ }
+ if(g==="Quadratic"){
+  const x1=integer(9,-6),x2=integer(9,-6),sum=x1+x2,prod=x1*x2;
+  if(s==="Discriminant")return {q:"Discriminant of x² − "+sum+"x + "+prod+" = 0",ans:sum*sum-4*prod,skill:g+" · "+s};
+  if(s==="Completing the square")return {q:"x² − "+(2*x1)+"x + "+(x1*x1)+" = 0",ans:x1,skill:g+" · "+s};
+  return {q:"x² − "+sum+"x + "+prod+" = 0 (smaller root)",ans:Math.min(x1,x2),skill:g+" · "+s};
+ }
+ if(g==="Systems"){
+  const x=integer(8,-5),y=integer(8,-5);
+  return {q:"x + y = "+(x+y)+"; x − y = "+(x-y)+" (find x)",ans:x,skill:g+" · "+s};
+ }
+ if(g==="Inequalities"){
+  const n=integer(10,1);
+  return s==="Absolute value"?{q:"For |x| ≤ "+n+", give the upper bound",ans:n,skill:g+" · "+s}:{q:"Smallest integer satisfying x ≥ "+n,ans:n,skill:g+" · "+s};
+ }
+ return null;
+}
+function makeProblem(){
+ const list=pool(),skill=list[rand(list.length)];
+ if(!skill)return {q:"Select a skill to begin",ans:0,skill:""};
+ if(skill.parent==="Arithmetic")return arithmeticProblem(skill);
+ if(skill.parent==="Equations")return equationProblem(skill);
+ const s=skill.subtype,g=skill.group;
+ if(g==="Operations"){
+  const a=integer(12),b=integer(12),op=s==="Subtract"?"−":s==="Multiply"?"×":s==="Divide"?"÷":"+";
+  return {q:a+" "+op+" "+b,ans:op==="−"?a-b:op==="×"?a*b:op==="÷"?a/b:a+b,skill:g+" · "+s};
+ }
+ if(g==="Exponents"){
+  const base=integer(7,2),power=s==="Negative exponents"?-integer(3):s==="Zero exponents"?0:integer(4);
+  return {q:base+"^"+power,ans:Math.pow(base,power),skill:g+" · "+s};
+ }
+ const n=integer(12,2);
+ return {q:s==="Cube roots"?"∛"+(n*n*n):"√"+(n*n),ans:n,skill:g+" · "+s};
+}
 function fmt(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function updateStats(){const elapsed=Math.floor((Date.now()-session.start)/1000);$("clock").textContent=fmt(session.mode==="countdown"?Math.max(0,session.limit-elapsed):elapsed);$("streak").textContent="Streak "+session.streak+" · Best "+session.best;$("modeStat").textContent=session.mode==="stopwatch"?"Problem "+(session.done+1)+" / "+session.limit:session.mode==="countdown"?"Correct "+session.correct+" · Wrong "+session.wrong:"Answered "+session.done}
 function next(){session.problem=makeProblem();$("problem").textContent=session.problem.q;$("skillLabel").textContent=session.problem.skill;$("answer").value="";$("feedback").textContent="";updateStats()}
