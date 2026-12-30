@@ -119,14 +119,14 @@ function arithmeticProblem(skill){
   const ra=rational(negative&&Math.random()<.35?-n1:n1,d1),rb=rational(negative&&Math.random()<.35?-n2:n2,d2);
   const A=ra.n*rb.d,B=rb.n*ra.d;
   const result=op.includes("sub")?rational(A-B,ra.d*rb.d):op.includes("mult")?rational(ra.n*rb.n,ra.d*rb.d):op.includes("div")?rational(ra.n*rb.d,ra.d*rb.n):rational(A+B,ra.d*rb.d);
-  return {q:ratText(ra)+" "+symbol+" "+ratText(rb),ans:result.n/result.d,skill:skill.group+" · "+settings.join(", ")};
+  return {q:ratText(ra)+" "+symbol+" "+ratText(rb),ans:result.n/result.d,skill:skill.group+" · "+settings.join(", "),subtypes:settings.map(x=>skill.group+" · "+x)};
  }
  const make=()=>{let n=integer(max);if(negative&&Math.random()<.35)n=-n;if(decimal&&Math.random()<.55)n=Number((n/10).toFixed(1));return n};
  a=make();b=make();
  if(op.includes("div")){b=integer(Math.min(max,12));a=integer(Math.min(max,30))*b;if(decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}}
  if(op.includes("mult")&&decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}
  ans=op.includes("sub")?a-b:op.includes("mult")?a*b:op.includes("div")?a/b:a+b;
- return {q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+settings.join(", ")};
+ return {q:a+" "+symbol+" "+b,ans,skill:skill.group+" · "+settings.join(", "),subtypes:settings.map(x=>skill.group+" · "+x)};
 }
 function equationProblem(skill){
  const s=skill.subtype,g=skill.group;
@@ -134,7 +134,7 @@ function equationProblem(skill){
   const x=integer(12,-8),a=integer(9,1),b=integer(15,-10);
   if(s==="One-step")return {q:"x + "+a+" = "+(x+a),ans:x,skill:g+" · "+s};
   if(s==="Two-step")return {q:a+"x + "+b+" = "+(a*x+b),ans:x,skill:g+" · "+s};
-  if(s==="Variables on both sides")return {q:(a+3)+"x − "+a+" = "+(3*x+3),ans:x,skill:g+" · "+s};
+  if(s==="Variables on both sides")return {q:(a+3)+"x − "+a+" = "+((a+3)*x-a),ans:x,skill:g+" · "+s,subtypes:[g+" · "+s]};
   if(s==="Distributive property")return {q:a+"(x + "+b+") = "+(a*(x+b)),ans:x,skill:g+" · "+s};
   if(s==="Fractions")return {q:"(x + "+a+") / 2 = "+((x+a)/2),ans:x,skill:g+" · "+s};
   return {q:a+".5x = "+(a*1.5*x),ans:x,skill:g+" · "+s};
@@ -176,7 +176,7 @@ function fmt(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(s
 function updateStats(){const elapsed=Math.floor((Date.now()-session.start)/1000);$("clock").textContent=fmt(session.mode==="countdown"?Math.max(0,session.limit-elapsed):elapsed);$("streak").textContent="Streak "+session.streak+" · Best "+session.best;$("modeStat").textContent=session.mode==="stopwatch"?"Problem "+(session.done+1)+" / "+session.limit:session.mode==="countdown"?"Correct "+session.correct+" · Wrong "+session.wrong:"Answered "+session.done}
 function next(){session.problem=makeProblem();$("problem").textContent=session.problem.q;$("skillLabel").textContent=session.problem.skill;$("answer").value="";$("feedback").textContent="";updateStats()}
 function finish(){clearInterval(tick);show("results");const total=session.correct+session.wrong;$("resultText").innerHTML=`<p><b>${session.correct}</b> correct · <b>${session.wrong}</b> incorrect · ${total?Math.round(session.correct/total*100):0}% accuracy</p><p>Best streak: ${session.best} · Time: ${fmt(Math.floor((Date.now()-session.start)/1000))}</p>`;const rows=Object.entries(session.bySkill).map(([k,v])=>`<p>${k}: ${v.c}/${v.c+v.w} correct (${v.c+v.w?Math.round(v.c/(v.c+v.w)*100):0}%)</p>`).join("");$("breakdown").innerHTML="<h3>Accuracy by subtype</h3>"+(rows||"<p>No answers recorded.</p>");}
-function mark(ok,skipped=false){const p=session.problem,k=p.skill;session.bySkill[k]??={c:0,w:0};if(ok){session.correct++;session.streak++;session.best=Math.max(session.best,session.streak);session.bySkill[k].c++}else{session.wrong++;session.streak=0;session.bySkill[k].w++}session.done++;$("feedback").textContent=ok?"Correct":skipped?"Skipped · counted wrong":"Not quite";if(session.mode==="stopwatch"&&session.done>=session.limit){finish();return}if(session.mode==="endless"&&!ok){updateStats();setTimeout(next,350);return}if(session.mode==="countdown"&&Date.now()-session.start>=session.limit*1000){finish();return}setTimeout(next,250);updateStats()}
+function mark(ok,skipped=false){const p=session.problem,keys=p.subtypes||[p.skill];if(ok){session.correct++;session.streak++;session.best=Math.max(session.best,session.streak)}else{session.wrong++;session.streak=0}for(const k of keys){session.bySkill[k]??={c:0,w:0};if(ok)session.bySkill[k].c++;else session.bySkill[k].w++}session.done++;$("feedback").textContent=ok?"Correct":skipped?"Skipped · counted wrong":"Not quite";if(session.mode==="stopwatch"&&session.done>=session.limit){finish();return}if(session.mode==="endless"&&!ok){updateStats();setTimeout(next,350);return}if(session.mode==="countdown"&&Date.now()-session.start>=session.limit*1000){finish();return}setTimeout(next,250);updateStats()}
 function submit(){if(!$("answer").value)return;const raw=$("answer").value.trim();const parts=raw.split("/");const v=parts.length===2?Number(parts[0])/Number(parts[1]):Number(raw);mark(Number.isFinite(v)&&Math.abs(v-session.problem.ans)<1e-8)}
 document.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,a=$("answer");if(k==="enter")submit();else if(k==="clear")a.value="";else if(k==="back")a.value=a.value.slice(0,-1);else if(k==="-")a.value=a.value.startsWith("-")?a.value.slice(1):"-"+a.value;else if(k==="/"||k==="."){if(!a.value.includes(k))a.value+=k}else a.value+=k});
 $("skip").onclick=()=>mark(false,true);$("quit").onclick=finish;$("again").onclick=()=>{persist();show("setup")};
