@@ -1,295 +1,81 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ModularMath</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101722"><title>ModularMath 2</title>
 <style>
-:root{color-scheme:dark;--bg:#10151d;--panel:#1a2430;--panel2:#222f3d;--line:#344454;--ink:#f2f6fa;--muted:#9eafbf;--accent:#7dd3fc;--good:#72d6a0;--bad:#ff8989}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer}button.primary{background:var(--accent);color:#10202b;border:0;font-weight:750}button:disabled{opacity:.4}
-#app{height:100dvh;width:100%;display:flex;flex-direction:column;padding:clamp(10px,2vw,22px);gap:12px;max-width:1200px;margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;min-height:38px}h1{font-size:clamp(20px,3vw,27px);margin:0;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 8px}h3{font-size:15px;margin:0}.muted,.hint{color:var(--muted)}.hint{font-size:12px}
-main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px);width:min(100%,900px);max-height:100%;overflow:auto}
-#login{width:min(100%,420px)}.field{width:100%;background:#101923;color:var(--ink);border:1px solid var(--line);padding:12px;border-radius:10px;margin:5px 0 12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.hidden{display:none!important}
-#setup{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;height:100%;max-height:100%}.skillbox,.modebox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:0;overflow:auto}
-.skillgroup{border-bottom:1px solid var(--line);padding:9px 0}.skillhead{display:flex;align-items:center;gap:8px}.skillhead label{font-weight:700;flex:1}.children{padding:7px 0 2px 26px;display:flex;flex-wrap:wrap;gap:7px}
-.check{display:inline-flex;align-items:center;gap:6px;background:#111b25;border:1px solid var(--line);padding:7px 9px;border-radius:9px;font-size:13px}.check input{accent-color:var(--accent);width:16px;height:16px}
-.modechoice{display:block;width:100%;text-align:left;margin:7px 0}.modechoice.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.modefields{margin:12px 0}.modefields input{width:100%;max-width:180px}.startrow{margin-top:16px}
-#practice{width:min(100%,760px);height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.problem{font-size:clamp(42px,10vw,90px);font-weight:750;text-align:center;letter-spacing:-.04em;margin:8px 0}
-.answer{height:52px;border-radius:12px;border:1px solid var(--line);background:#0d151e;color:var(--ink);font-size:26px;text-align:center;width:100%;max-width:340px;margin:0 auto;display:block}
-.answer:focus{outline:2px solid var(--accent);outline-offset:2px}.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,440px);margin:0 auto}.keypad button{font-size:clamp(18px,3vw,25px);padding:clamp(10px,2vh,17px)}.keypad .enter{background:var(--accent);color:#10202b;font-weight:800}
-.feedback{text-align:center;min-height:22px;font-weight:650}.foot{display:flex;justify-content:space-between;gap:8px;align-items:center}
-@media(max-width:680px){#app{padding:9px;gap:8px}#setup{grid-template-columns:1fr;grid-template-rows:minmax(0,1.35fr) minmax(0,.9fr);gap:8px}.skillbox,.modebox{padding:11px;border-radius:14px}.children{gap:5px}.check{padding:5px 7px;font-size:12px}.modebox{overflow:auto}.panel{padding:14px}header{min-height:30px}}
-</style>
-</head>
-<body><div id="app">
-<header><h1>Modular<span style="color:var(--accent)">Math</span></h1><div class="actions"><span id="who" class="hint"></span><button id="logout" class="hidden">Sign out</button></div></header>
-<main>
-<section id="login" class="panel">
-<h2>Welcome to ModularMath</h2><p class="muted">Sign in to choose your practice skills and track progress.</p>
-<label class="hint" for="email">Email</label><input id="email" class="field" type="email" autocomplete="username" placeholder="you@example.com">
-<label class="hint" for="password">Password</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Password">
-<div class="actions"><button class="primary" id="signin">Sign in</button><button id="signup">Create account</button></div>
-<div style="height:12px"></div><button id="google" style="width:100%">Continue with Google</button>
-<div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
-<button id="testlogin" style="width:100%">Enter testing mode</button><p class="hint">Testing mode is a temporary local-only login for building and checking the experience. It is not a secure account and does not sync across devices.</p>
-<p id="loginmsg" class="hint" role="status"></p>
-</section>
-<section id="setup" class="hidden">
-<div class="skillbox"><div class="row"><div><h2>Choose skills</h2><div class="hint">Select a parent to start with its simplest settings.</div></div><button id="allclear">Clear</button></div><div id="skilltree"></div></div>
-<div class="modebox"><h2>Practice mode</h2>
-<button class="modechoice active" data-mode="stopwatch"><b>Stopwatch</b><div class="hint">Complete a set number of problems; measure your time.</div></button>
-<button class="modechoice" data-mode="countdown"><b>Countdown</b><div class="hint">Solve as many as possible before time runs out.</div></button>
-<button class="modechoice" data-mode="endless"><b>Endless streak</b><div class="hint">Keep answering correctly. One mistake resets your streak.</div></button>
-<div id="modefields" class="modefields"><label class="hint" id="modeLabel">Number of problems</label><input id="modeValue" class="field" type="number" min="1" max="999" value="20"><label class="hint" for="difficulty">Difficulty</label><select id="difficulty" class="field"><option value="1">Foundations</option><option value="2" selected>Developing</option><option value="3">Challenge</option></select><div class="hint">Difficulty changes number size, number of steps, and problem structure.</div></div>
-<div class="startrow"><div id="selectionSummary" class="hint">No skills selected</div><button id="start" class="primary" style="width:100%;margin-top:10px">Start practice</button></div>
-</div>
-</section>
-<section id="practice" class="hidden">
-<div class="stats"><span id="modeStat">Problem 1 / 20</span><span id="clock">00:00</span><span id="streak">Streak 0 · Best 0</span></div>
-<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px"><div id="skillLabel" class="hint" style="text-align:center"></div><div id="problem" class="problem">8 + 4</div><input id="answer" class="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer" placeholder="Type your answer"><div id="feedback" class="feedback"></div>
-<div class="keypad">
-<button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="back">⌫</button>
-<button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="-">±</button>
-<button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key=".">.</button>
-<button data-key="0">0</button><button data-key="/">/</button><button data-key="clear">C</button><button class="enter" data-key="enter">↵</button>
-</div></div>
-<div class="foot"><div class="actions"><button id="hint">Hint</button><button id="quit">End session</button></div><button id="skip">Skip (wrong)</button></div>
-</section>
-<section id="results" class="panel hidden"><h2>Session complete</h2><div id="resultText"></div><div id="breakdown"></div><button class="primary" id="again">Back to setup</button></section>
-</main></div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDVyt8tqU56xxnUJ8IDMWG18Wzxojp6B00",authDomain:"crackpacks-484f3.firebaseapp.com",projectId:"crackpacks-484f3",storageBucket:"crackpacks-484f3.firebasestorage.app",messagingSenderId:"141583085779",appId:"1:141583085779:web:8ad47f1cde509d8c52e426"};
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app),db=getFirestore(app);let user=null,testMode=false,mode="stopwatch",difficulty=2,selected={},lastSelected={},history={sessions:0,correct:0,wrong:0,bySkill:{}},session=null,tick=null;
-const $=id=>document.getElementById(id);
-const skills={
- Arithmetic:{Addition:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"],Subtraction:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"],Multiplication:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"],Division:["1 digit","2 digit","3 digit","Negatives","Decimals","Fractions"]},
- Equations:{Linear:["One-step","Two-step","Variables on both sides","Distributive property","Fractions","Decimals"],Quadratic:["Factoring","Quadratic formula","Completing the square","Discriminant"],Systems:["Two variables","Three variables","Substitution","Elimination"],Inequalities:["Linear","Compound","Absolute value"]},
- Fractions:{Operations:["Add","Subtract","Multiply","Divide","Mixed numbers","Unlike denominators"]},
- "Exponents & radicals":{Exponents:["Positive exponents","Negative exponents","Zero exponents","Exponent rules"],Radicals:["Square roots","Cube roots","Simplifying radicals"]}
-};
-const key=(a,b)=>a+"::"+b;
-function show(id){["login","setup","practice","results"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function saveLocal(){if(testMode){try{localStorage.setItem("mm-test",JSON.stringify({selected,lastSelected,history}))}catch(e){console.warn("Local testing storage unavailable",e);$("loginmsg").textContent="Testing mode is running, but this browser blocked local storage; progress may not be saved."}return}}
-function renderSkills(){let html="";for(const [parent,groups] of Object.entries(skills)){html+=`<div class="skillgroup"><div class="skillhead"><input type="checkbox" data-parent="${parent}" id="p-${parent}" ${Object.keys(groups).some(g=>(selected[key(parent,g)]||[]).length)?"checked":""}><label for="p-${parent}">${parent}</label></div>`;for(const [group,items] of Object.entries(groups)){const id=key(parent,group),vals=selected[id]||[];html+=`<div class="skillhead" style="padding:7px 0 0 20px"><input type="checkbox" data-group="${id}" id="g-${id}" ${vals.length?"checked":""}><label for="g-${id}" style="font-weight:600">${group}</label><button data-expand="${id}" style="padding:3px 9px">▾</button></div><div class="children" id="c-${id}">`;for(const item of items)html+=`<label class="check"><input type="checkbox" data-item="${id}" value="${item}" ${vals.includes(item)?"checked":""}>${item}</label>`;html+="</div>"}html+="</div>"}$("skilltree").innerHTML=html;updateSummary()}
-function updateSummary(){let n=Object.values(selected).reduce((s,a)=>s+a.length,0);$("selectionSummary").textContent=n?n+" subtypes selected":"No skills selected"}
-function setParent(parent,on){for(const group of Object.keys(skills[parent])){const id=key(parent,group);if(on){selected[id]=lastSelected[id]?.length?[...lastSelected[id]]:[skills[parent][group][0]]}else{if(selected[id]?.length)lastSelected[id]=[...selected[id]];selected[id]=[]}}renderSkills();persist()}
-$("skilltree").addEventListener("change",e=>{const t=e.target;if(t.dataset.parent){setParent(t.dataset.parent,t.checked);return}if(t.dataset.group){const id=t.dataset.group.split("::");const p=id[0],g=id[1];if(!t.checked)lastSelected[t.dataset.group]=[...(selected[t.dataset.group]||[])];selected[t.dataset.group]=t.checked?(lastSelected[t.dataset.group]?.length?[...lastSelected[t.dataset.group]]:[skills[p][g][0]]):[];renderSkills();persist();return}if(t.dataset.item){const id=t.dataset.item;selected[id]=[...$("c-"+id).querySelectorAll("input:checked")].map(x=>x.value);lastSelected[id]=[...selected[id]];renderSkills();persist()}});
-$("skilltree").addEventListener("click",e=>{const id=e.target.dataset.expand;if(id){const c=$("c-"+id);c.classList.toggle("hidden");e.target.textContent=c.classList.contains("hidden")?"▸":"▾"}});
-$("allclear").onclick=()=>{selected={};renderSkills();persist()};
-function persist(){if(testMode)saveLocal();else if(user){setDoc(doc(db,"users",user.uid,"modularmath","profile"),{selected,lastSelected,updatedAt:Date.now()},{merge:true}).catch(e=>console.warn(e))}}
-function enter(userLabel,isTest=false){testMode=isTest;user=isTest?null:user;$("who").textContent=userLabel;$("logout").classList.remove("hidden");$("loginmsg").textContent="";if(isTest){try{const raw=localStorage.getItem("mm-test");const s=raw?JSON.parse(raw):{};selected=s.selected||{};lastSelected=s.lastSelected||{};history=s.history||{sessions:0,correct:0,wrong:0,bySkill:{}}}catch(e){selected={};lastSelected={};history={sessions:0,correct:0,wrong:0,bySkill:{}};$("loginmsg").textContent="Testing mode started with a fresh local profile because saved testing data could not be read.";console.warn("Could not load local testing data",e)}}show("setup");renderSkills();if(user)loadProfile()}
-async function loadProfile(){try{const s=await getDoc(doc(db,"users",user.uid,"modularmath","profile"));if(s.exists()){selected=s.data().selected||{};lastSelected=s.data().lastSelected||{};history=s.data().history||{sessions:0,correct:0,wrong:0,bySkill:{}};renderSkills()}}catch(e){console.warn(e)}}
-onAuthStateChanged(auth,u=>{if(u&&!testMode)enter(u.email||"Signed in")});
-$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginmsg").textContent=e.message}};
-$("signup").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginmsg").textContent=e.message}};
-$("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginmsg").textContent=e.message}};
-$("testlogin").addEventListener("click",e=>{e.preventDefault();try{enter("Testing mode",true)}catch(err){console.error("Testing mode failed to start",err);$("loginmsg").textContent="Could not start testing mode: "+(err?.message||String(err))}});
-$("logout").onclick=async()=>{if(testMode){testMode=false;show("login");$("logout").classList.add("hidden");$("who").textContent=""}else await signOut(auth)};
-document.querySelectorAll(".modechoice").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".modechoice").forEach(x=>x.classList.toggle("active",x===b));$("modeLabel").textContent=mode==="stopwatch"?"Number of problems":"Time (seconds)";$("modeValue").value=mode==="stopwatch"?20:60});
-function pool(){
- const out=[];
- for(const [id,vals] of Object.entries(selected)){
-  if(!vals?.length)continue;
-  const [parent,group]=id.split("::");
-  for(const subtype of vals)out.push({parent,group,subtype,settings:[subtype]});
- }
- return out;
-}
-function rand(n){return Math.floor(Math.random()*n)}
-function integer(max,min=1){return rand(max-min+1)+min}
-function pick(a){return a[rand(a.length)]}
-function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t}return a||1}
-function rational(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);return {n:n/g,d:d/g}}
-function ratText(r){return r.d===1?String(r.n):r.n+"/"+r.d}
-function signed(n){return n<0?" − "+Math.abs(n):" + "+n}
-function label(skill){return skill.group+" · "+skill.subtype}
-function result(q,ans,skill,extra={}){return {q,ans,skill:label(skill),subtypes:[label(skill)],...extra}}
-function arithmeticProblem(skill){
- const level=difficulty, subtype=skill.subtype, op=skill.group.toLowerCase();
- const size=subtype==="1 digit"?1:subtype==="2 digit"?2:subtype==="3 digit"?3:level;
- const max=size===1?9:size===2?99:size===3?999:level===1?12:level===2?50:150;
- const negative=subtype==="Negatives",decimal=subtype==="Decimals",fraction=subtype==="Fractions";
- const symbol=op.includes("sub")?"−":op.includes("mult")?"×":op.includes("div")?"÷":"+";
- if(fraction){
-  const d1=integer(level===1?5:12,2),d2=integer(level===1?5:12,2);
-  const n1=integer(level===1?9:level===2?20:40),n2=integer(level===1?9:level===2?20:40);
-  const ra=rational(Math.random()<.25?-n1:n1,d1),rb=rational(Math.random()<.25?-n2:n2,d2);
-  let n,d;
-  if(op.includes("sub")){n=ra.n*rb.d-rb.n*ra.d;d=ra.d*rb.d}
-  else if(op.includes("mult")){n=ra.n*rb.n;d=ra.d*rb.d}
-  else if(op.includes("div")){n=ra.n*rb.d;d=ra.d*rb.n}
-  else {n=ra.n*rb.d+rb.n*ra.d;d=ra.d*rb.d}
-  const r=rational(n,d);
-  return result(ratText(ra)+" "+symbol+" "+ratText(rb),r.n/r.d,skill,{answerFormat:"fraction or decimal"});
- }
- const make=()=>{let n=integer(max);if(negative&&Math.random()<.5)n=-n;if(decimal)n=Number((n/10).toFixed(1));return n};
- let a=make(),b=make(),ans;
- if(op.includes("div")){
-  b=integer(Math.min(level===1?9:level===2?15:25, max));
-  const quotient=integer(level===1?9:level===2?20:40);
-  a=b*quotient;
-  if(negative&&Math.random()<.5)a=-a;
-  ans=a/b;
- }else if(op.includes("mult")){
-  if(decimal){a=Number((a/10).toFixed(1));b=Number((b/10).toFixed(1))}
-  ans=a*b;
- }else ans=op.includes("sub")?a-b:a+b;
- const variants=[
-  ()=>a+" "+symbol+" "+b,
-  ()=>"Evaluate: ("+a+") "+symbol+" ("+b+")",
-  ()=>op.includes("add")?"What is the sum of "+a+" and "+b+"?":op.includes("sub")?"Subtract "+b+" from "+a+".":op.includes("mult")?"Find the product of "+a+" and "+b+".":"Divide "+a+" by "+b+"."
- ];
- return result(pick(variants)(),ans,skill);
-}
-function equationProblem(skill){
- const s=skill.subtype,g=skill.group,level=difficulty;
- if(g==="Linear"){
-  const x=integer(level===1?6:level===2?12:25,-(level===1?6:level===2?12:25));
-  const a=integer(level===1?5:level===2?9:15,1),b=integer(level===1?8:level===2?20:40,-(level===1?8:level===2?20:40));
-  if(s==="One-step"){
-   let k=integer(12,-12);if(k===0)k=1;const forms=[()=>({q:"x "+signed(k)+" = "+(x+k),ans:x}),()=>({q:k+"x = "+(k*x),ans:x}),()=>({q:"x / "+a+" = "+(x/a),ans:x})];
-   const t=pick(forms)();return result("Solve: "+t.q,t.ans,skill);
-  }
-  if(s==="Two-step"){
-   const sign=pick(["+","−"]),rhs=a*x+(sign==="+"?b:-b);
-   return result("Solve: "+a+"x "+sign+" "+Math.abs(b)+" = "+rhs,x,skill);
-  }
-  if(s==="Variables on both sides"){
-   const left=a+integer(3,1),right=a;
-   return result("Solve: "+left+"x "+signed(b)+" = "+right+"x "+signed(b+(left-right)*x),x,skill);
-  }
-  if(s==="Distributive property"){
-   const c=integer(6,2),d=integer(8,-8),rhs=c*(x+d);
-   return result("Solve: "+c+"(x "+signed(d)+") = "+rhs,x,skill);
-  }
-  if(s==="Fractions"){
-   const den=integer(level===1?4:level===2?8:12,2),shift=integer(8,-8);
-   return result("Solve: (x "+signed(shift)+") / "+den+" = "+((x+shift)/den),x,skill);
-  }
-  const scale=integer(8,2);
-  return result("Solve: "+scale+".5x = "+(scale*1.5*x),x,skill);
- }
- if(g==="Quadratic"){
-  let a=level===1?1:integer(level===2?3:6,1),r1=integer(level===1?5:level===2?9:15,-(level===1?5:level===2?9:15)),r2=integer(level===1?5:level===2?9:15,-(level===1?5:level===2?9:15));
-  if(r1===r2)r2+=integer(3,1);
-  const b=-a*(r1+r2),c=a*r1*r2,disc=b*b-4*a*c,equation=a+"x²"+signed(b)+"x"+signed(c)+" = 0",small=Math.min(r1,r2),large=Math.max(r1,r2);
-  if(s==="Discriminant")return result("Find the discriminant of "+equation,disc,skill);
-  const roots=[small,large];
-  if(s==="Completing the square")return result("Solve by completing the square: "+equation+" (enter the smaller root)",small,skill);
-  if(s==="Quadratic formula")return result("Use the quadratic formula: "+equation+" (enter the larger root)",large,skill);
-  const root=pick([small,large]);return result("Factor and solve: "+equation+" (enter the "+(root===small?"smaller":"larger")+" root)",root,skill);
- }
- if(g==="Systems"){
-  const x=integer(level===1?5:level===2?9:15,-(level===1?5:level===2?9:15)),y=integer(level===1?5:level===2?9:15,-(level===1?5:level===2?9:15));
-  if(s==="Three variables"){
-   const z=integer(6,-6),a=integer(4,1),b=integer(4,1),c=integer(4,1);
-   return result("Solve the system; find z: x + y + z = "+(x+y+z)+"; 2x − y + z = "+(2*x-y+z)+"; x + 2y − z = "+(x+2*y-z),z,skill);
-  }
-  const a=integer(level===1?3:level===2?6:9,1),b=integer(level===1?3:level===2?6:9,1),c=integer(level===1?3:level===2?6:9,1),d=integer(level===1?3:level===2?6:9,1);
-  const e=a*x+b*y,f=c*x+d*y;
-  if(s==="Substitution")return result("Solve by substitution; find y: "+a+"x + "+b+"y = "+e+"; x = "+x+"; "+c+"x + "+d+"y = "+f,y,skill);
-  if(s==="Elimination")return result("Solve by elimination; find x: "+a+"x + "+b+"y = "+e+"; "+a+"x − "+b+"y = "+(a*x-b*y),x,skill);
-  return result("Solve the system; find x: x + y = "+(x+y)+"; x − y = "+(x-y),x,skill);
- }
- if(g==="Inequalities"){
-  const n=integer(level===1?6:level===2?15:30,1),m=integer(level===1?5:level===2?12:20,2);
-  if(s==="Absolute value"){
-   const sign=pick(["≤","<","≥",">"]);
-   return result("For |x| "+sign+" "+n+", enter the positive boundary value",n,skill);
-  }
-  if(s==="Compound"){
-   const inclusive=pick([true,false]),lo=n,hi=n+m;
-   return result("How many integers satisfy "+lo+" < x "+(inclusive?"≤":"<")+" "+hi+"?",inclusive?m:m-1,skill);
-  }
-  const coef=integer(5,1),rhs=coef*n;
-  return result("Solve "+coef+"x ≥ "+rhs+"; enter the boundary value",n,skill);
- }
- return result("Solve x = 0",0,skill);
-}
-function makeProblem(){
- const list=pool();if(!list.length)return {q:"Select a skill to begin",ans:0,skill:""};
- const skill=list[rand(list.length)],s=skill.subtype,g=skill.group;
- if(skill.parent==="Arithmetic")return arithmeticProblem(skill);
- if(skill.parent==="Equations")return equationProblem(skill);
- if(g==="Operations"){
-  let d1=integer(difficulty===1?5:12,2),d2=integer(difficulty===1?5:12,2),n1=integer(difficulty===1?8:25,1),n2=integer(difficulty===1?8:25,1);
-  if(s==="Unlike denominators"&&d1===d2)d2=d2===12?11:d2+1;
-  const mixed=s==="Mixed numbers",a=mixed?n1*d1+integer(d1-1,1):n1,b=mixed?n2*d2+integer(d2-1,1):n2,ra=rational(a,d1),rb=rational(b,d2);
-  const op=s==="Subtract"?"−":s==="Multiply"?"×":s==="Divide"?"÷":"+";
-  const num=op==="−"?ra.n*rb.d-rb.n*ra.d:op==="×"?ra.n*rb.n:op==="÷"?ra.n*rb.d:ra.n*rb.d+rb.n*ra.d;
-  const den=op==="−"||op==="+"?ra.d*rb.d:op==="×"?ra.d*rb.d:ra.d*rb.n,r=rational(num,den);
-  const show=v=>mixed?(Math.trunc(v.n/v.d)+(Math.abs(v.n%v.d)?" "+Math.abs(v.n%v.d)+"/"+v.d:"")):ratText(v);
-  return result(show(ra)+" "+op+" "+show(rb),r.n/r.d,skill,{answerFormat:"fraction or decimal"});
- }
- if(g==="Exponents"){
-  const base=integer(difficulty===1?5:difficulty===2?9:12,2);
-  if(s==="Exponent rules"){
-   const p=integer(4,1),q=integer(4,1),rule=pick(["multiply","divide"]);
-   return result(base+"^"+p+(rule==="multiply"?" × ":" ÷ ")+base+"^"+q+" (enter the resulting exponent)",rule==="multiply"?p+q:p-q,skill);
-  }
-  const power=s==="Negative exponents"?-integer(3,1):s==="Zero exponents"?0:integer(difficulty===1?3:5,1);
-  if(s==="Negative exponents")return result(base+"^("+power+") (enter as a fraction)",1/Math.pow(base,-power),skill,{answerFormat:"fraction"});
-  if(s==="Zero exponents")return result(base+"^0",1,skill);
-  return result(base+"^"+power,Math.pow(base,power),skill);
- }
- const n=integer(difficulty===1?8:difficulty===2?15:25,2);
- if(s==="Cube roots"){const k=n*n*n;return result("∛"+k,n,skill)}
- if(s==="Simplifying radicals"){const outside=integer(difficulty===1?4:8,2),inside=integer(2,1);return result("Simplify √"+(outside*outside*inside*inside*2)+" (enter coefficient of √2)",outside*inside,skill)}
- const root=integer(difficulty===1?12:difficulty===2?25:40,2);
- return result("√"+(root*root),root,skill);
-}
-
-function fmt(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
-function updateStats(){const elapsed=Math.floor((Date.now()-session.start)/1000);$("clock").textContent=fmt(session.mode==="countdown"?Math.max(0,session.limit-elapsed):elapsed);$("streak").textContent="Streak "+session.streak+" · Best "+session.best;$("modeStat").textContent=session.mode==="stopwatch"?"Problem "+(session.done+1)+" / "+session.limit:session.mode==="countdown"?"Correct "+session.correct+" · Wrong "+session.wrong:"Answered "+session.done}
-function next(){session.locked=false;session.problem=makeProblem();$("problem").textContent=session.problem.q;$("skillLabel").textContent=session.problem.skill;$("answer").value="";$("feedback").textContent="";$("answer").focus();updateStats()}
-function finish(){
- if(session.saved)return;session.saved=true;clearInterval(tick);
- const total=session.correct+session.wrong;history.sessions++;history.correct+=session.correct;history.wrong+=session.wrong;
- for(const [k,v] of Object.entries(session.bySkill)){history.bySkill[k]??={c:0,w:0};history.bySkill[k].c+=v.c;history.bySkill[k].w+=v.w}
- if(testMode)saveLocal();else if(user)setDoc(doc(db,"users",user.uid,"modularmath","profile"),{selected,lastSelected,history,updatedAt:Date.now()},{merge:true}).catch(e=>console.warn(e));
- show("results");
- $("resultText").innerHTML=`<p><b>${session.correct}</b> correct · <b>${session.wrong}</b> incorrect · ${total?Math.round(session.correct/total*100):0}% accuracy</p><p>Best streak: ${session.best} · Time: ${fmt(Math.floor((Date.now()-session.start)/1000))}</p><hr><p><b>All-time:</b> ${history.correct} correct · ${history.wrong} incorrect · ${history.correct+history.wrong?Math.round(history.correct/(history.correct+history.wrong)*100):0}% accuracy across ${history.sessions} sessions</p>`;
- const rows=Object.entries(session.bySkill).map(([k,v])=>`<p>${k}: ${v.c}/${v.c+v.w} correct (${v.c+v.w?Math.round(v.c/(v.c+v.w)*100):0}%)</p>`).join("");
- const allRows=Object.entries(history.bySkill).map(([k,v])=>`<p>${k}: ${v.c}/${v.c+v.w} correct (${v.c+v.w?Math.round(v.c/(v.c+v.w)*100):0}%)</p>`).join("");
- $("breakdown").innerHTML="<h3>This session by subtype</h3>"+(rows||"<p>No answers recorded.</p>")+"<h3>All-time accuracy by subtype</h3>"+(allRows||"<p>No history yet.</p>");
-}
-function mark(ok,skipped=false){if(!session||session.locked||session.saved)return;session.locked=true;const p=session.problem,keys=p.subtypes||[p.skill];if(ok){session.correct++;session.streak++;session.best=Math.max(session.best,session.streak)}else{session.wrong++;session.streak=0;session.missed??=[];session.missed.push({question:p.q,answer:p.ans,entered:$("answer").value.trim(),skill:p.skill})}for(const k of keys){session.bySkill[k]??={c:0,w:0};if(ok)session.bySkill[k].c++;else session.bySkill[k].w++}session.done++;$("feedback").textContent=ok?"Correct":skipped?"Skipped · Answer: "+p.ans:"Not quite · Correct answer: "+p.ans;if(session.mode==="stopwatch"&&session.done>=session.limit){finish();return}if(session.mode==="endless"&&!ok){updateStats();setTimeout(next,350);return}if(session.mode==="countdown"&&Date.now()-session.start>=session.limit*1000){finish();return}setTimeout(next,250);updateStats()}
-function submit(){if(!session||session.locked||!$("answer").value.trim())return;const raw=$("answer").value.trim();const parts=raw.split("/");const v=parts.length===2&&Number(parts[1])!==0?Number(parts[0])/Number(parts[1]):Number(raw);mark(Number.isFinite(v)&&Math.abs(v-session.problem.ans)<1e-8)}
-function answerIsCorrect(){const raw=$("answer").value.trim();if(!raw||raw==="-"||raw==="."||raw==="-." )return false;const parts=raw.split("/");if(parts.length>2)return false;const v=parts.length===2?(Number(parts[1])!==0?Number(parts[0])/Number(parts[1]):NaN):Number(raw);return Number.isFinite(v)&&Math.abs(v-session.problem.ans)<1e-8}\ndocument.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{if(!session||session.locked)return;const k=b.dataset.key,a=$("answer");if(k==="enter"){submit();return}if(k==="clear")a.value="";else if(k==="back")a.value=a.value.slice(0,-1);else if(k==="-")a.value=a.value.startsWith("-")?a.value.slice(1):"-"+a.value;else if(k==="/"||k==="."){if(!a.value.includes(k))a.value+=k}else a.value+=k;if(answerIsCorrect())submit()});
-$("skip").onclick=()=>mark(false,true);$("quit").onclick=finish;$("again").onclick=()=>{persist();show("setup")};
-$("start").onclick=()=>{if(!pool().length){$("selectionSummary").textContent="Select at least one skill first.";return}const limit=Math.max(1,Math.min(999,Number($("modeValue").value)||20));difficulty=Number($("difficulty").value)||2;session={mode,difficulty,limit,start:Date.now(),done:0,correct:0,wrong:0,streak:0,best:0,bySkill:{},missed:[],locked:false};persist();show("practice");next();clearInterval(tick);tick=setInterval(()=>{updateStats();if(session.mode==="countdown"&&Date.now()-session.start>=session.limit*1000)finish()},250)};
-
-/* ModularMath 2 improvements: richer skill coverage, validation, explanations and keyboard input. */
-Object.assign(skills,{
- "Number & Operations":{"Order of operations":["Parentheses","Mixed operations"],"Integers":["Add/subtract","Multiply/divide"]},
- "Ratios & Percentages":{"Ratios":["Equivalent ratios","Unit rates"],"Percentages":["Find a percent","Percent change"]},
- "Geometry & Data":{"Geometry":["Perimeter","Rectangle area","Triangle area","Circle area"],"Statistics":["Mean","Median","Range"],"Probability":["Simple probability"]}
-});
-const baseMakeProblem=makeProblem;
-makeProblem=function(){
- const list=pool();if(!list.length)return {q:"Select a skill to begin",ans:0,skill:""};
- const skill=list[rand(list.length)],s=skill.subtype,g=skill.group,level=difficulty;
- if(g==="Order of operations"){const a=integer(9,2),b=integer(9,2),c=integer(9,2);return result("Evaluate: "+a+" + "+b+" × "+c,a+b*c,skill,{hint:"Multiplication comes before addition.",steps:["Multiply first: "+b+" × "+c+" = "+b*c,"Add "+a+": "+a+" + "+b*c+" = "+(a+b*c)]})}
- if(g==="Integers"){const a=integer(15,-15),b=integer(15,-15),op=s==="Multiply/divide"?"×":"+";return result(a+" "+op+" "+b,op==="×"?a*b:a+b,skill,{hint:"Keep track of positive and negative signs.",steps:["Apply the sign rules.","Calculate the result."]})}
- if(g==="Ratios"){const a=integer(9,2),b=integer(9,2),k=integer(6,2);return result("Complete the equivalent ratio: "+a+":"+b+" = "+(a*k)+": ?",b*k,skill,{hint:"Find the scale factor between the first terms.",steps:["The first term is multiplied by "+k+".","Multiply the second term: "+b+" × "+k+" = "+b*k]})}
- if(g==="Percentages"){const p=pick([5,10,15,20,25,30,40,50,75]),n=integer(20,2)*10;return result("What is "+p+"% of "+n+"?",n*p/100,skill,{hint:"Convert the percentage to a decimal and multiply.",steps:[p+"% = "+p/100,"Multiply "+n+" × "+p/100+" = "+n*p/100]})}
- if(g==="Geometry"){const a=integer(15,3),b=integer(12,3);if(s==="Perimeter")return result("Find the perimeter of a rectangle with length "+a+" and width "+b+".",2*(a+b),skill,{hint:"Add all four side lengths.",steps:["P = 2(length + width)","P = 2("+a+" + "+b+") = "+2*(a+b)]});if(s==="Rectangle area")return result("Find the area of a rectangle with length "+a+" and width "+b+".",a*b,skill,{hint:"Area = length × width.",steps:["A = "+a+" × "+b+" = "+a*b]});if(s==="Triangle area")return result("Find the area of a triangle with base "+a+" and height "+b+".",(a*b)/2,skill,{hint:"Multiply base by height, then divide by 2.",steps:["A = (base × height) / 2","A = ("+a+" × "+b+") / 2 = "+a*b/2]});const r=integer(8,2);return result("Find the area of a circle with radius "+r+". Use π = 3.14.",Number((3.14*r*r).toFixed(2)),skill,{hint:"Area = πr².",steps:["A = 3.14 × "+r+"²","A = "+(3.14*r*r).toFixed(2)]})}
- if(g==="Statistics"){const a=Array.from({length:5},()=>integer(20,1)),sorted=[...a].sort((x,y)=>x-y),ans=s==="Mean"?a.reduce((x,y)=>x+y,0)/5:s==="Median"?sorted[2]:sorted[4]-sorted[0];return result("Find the "+s.toLowerCase()+" of: "+a.join(", "),ans,skill,{hint:"Mean: add and divide by count. Median: middle after sorting. Range: max minus min.",steps:["Sorted values: "+sorted.join(", "),"The "+s.toLowerCase()+" is "+ans]})}
- if(g==="Probability"){const total=integer(12,5),f=integer(total-1,1),r=rational(f,total);return result("A bag has "+f+" red counters and "+(total-f)+" blue counters. What is the probability of red? Enter a fraction.",r.n/r.d,skill,{hint:"Probability = favorable outcomes divided by total outcomes.",steps:["Write "+f+"/"+total+".","Simplify the fraction: "+r.n+"/"+r.d],answerFormat:"fraction or decimal"})}
- return baseMakeProblem();
-};
-function hintText(p){if(p.hint)return p.hint;const s=p.skill.toLowerCase();if(s.includes("equation"))return "Use inverse operations to isolate the variable.";if(s.includes("fraction"))return "For addition and subtraction, find a common denominator.";return "Break the problem into smaller steps and check your arithmetic."}
-$("hint").onclick=()=>{if(!session||session.locked)return;$("feedback").textContent="Hint: "+hintText(session.problem)};
-$("answer").addEventListener("input",()=>{if(!session||session.locked)return;const v=$("answer").value.trim();if(!v||v==="-"||v===".")return;const p=session.problem,parts=v.split("/");if(parts.length>2)return;const n=parts.length===2?Number(parts[0])/Number(parts[1]):Number(v);if(Number.isFinite(n)&&Math.abs(n-p.ans)<1e-8)submit()});
-$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit()}});
-const oldMark=mark;
-mark=function(ok,skipped=false){oldMark(ok,skipped);if(session&&session.locked&&!ok&&!session.saved){const p=session.problem;$("feedback").textContent+=" · "+(p.steps?.join(" → ")||hintText(p))}};
+:root{color-scheme:dark;--bg:#0d131c;--panel:#172230;--panel2:#202e3e;--line:#34475a;--ink:#edf4fb;--muted:#9cafc1;--accent:#7dd3fc;--good:#78d9a5;--bad:#ff9292;--radius:18px}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203448 0,transparent 55%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;min-height:100vh}button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:11px;padding:10px 14px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--accent);border-color:var(--accent);color:#10202b;font-weight:800}input,select{background:#0d1722;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px;width:100%}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#app{max-width:1200px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column;gap:16px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-1.5px}h1 span{color:var(--accent)}h2{margin:0 0 5px;font-size:21px}h3{margin:0 0 8px}.muted,.sub{color:var(--muted)}.sub{font-size:12px}.brandline{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}nav,.actions{display:flex;gap:7px;flex-wrap:wrap}.navbtn.active{border-color:var(--accent);color:var(--accent);background:#172c3b}.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:15px}.panel{background:linear-gradient(145deg,#192635,#141e2a);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:0 12px 35px #0002}.skillgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.skill{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--line);background:#111c28;border-radius:12px;cursor:pointer}.skill input{width:17px;height:17px;flex:none;margin:3px 0;accent-color:var(--accent)}.skill strong{display:block}.skill small{display:block;color:var(--muted);font-size:12px}.skill:has(input:checked){border-color:#65bce5;background:#172c3b}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}.control label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.modegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mode{padding:10px;text-align:left}.mode.active{border-color:var(--accent);background:#173043}.mode b{display:block}.mode small{color:var(--muted);font-size:11px}.startbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#101a25;border:1px solid var(--line);border-radius:12px;padding:11px}.stat strong{display:block;font-size:22px}.stat small{color:var(--muted)}.topicrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #2b3b4b}.bar{height:7px;border-radius:20px;background:#0c151e;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4b9bc4,#83d8fa);border-radius:20px}.practicewrap{max-width:850px;margin:auto}.practop{display:flex;justify-content:space-between;align-items:center;gap:10px}.progress{height:6px;background:#0c151e;border-radius:10px;overflow:hidden;margin:12px 0 18px}.progress i{height:100%;display:block;background:var(--accent);width:0}.questionbox{text-align:center;padding:clamp(22px,5vw,46px) 12px 20px}.qtopic{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase}.question{font-size:clamp(27px,5.5vw,51px);font-weight:750;line-height:1.25;letter-spacing:-1px;margin:18px auto;max-width:760px;overflow-wrap:anywhere}.qcontext{font-size:14px;color:var(--muted);max-width:650px;margin:auto}.answerrow{display:flex;gap:8px;max-width:540px;margin:0 auto}.answerrow input{font-size:22px;text-align:center;min-width:0}.answerrow button{min-width:115px}.feedback{max-width:650px;margin:14px auto 0;padding:13px;border-radius:12px;text-align:left;display:none}.feedback.good{display:block;background:#153126;border:1px solid #326b4e}.feedback.bad{display:block;background:#351f25;border:1px solid #77414a}.solution{margin-top:10px;border-top:1px solid #395064;padding-top:10px}.solution ol{padding-left:22px;margin:8px 0}.solution li{margin:5px 0}.practicebottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:20px}.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:420px;margin:14px auto 0}.keypad button{font-size:19px;padding:11px}.badge{display:inline-block;border-radius:30px;background:#243747;color:#bdeaff;padding:3px 9px;font-size:11px;font-weight:700}.reviewitem{padding:12px 0;border-bottom:1px solid var(--line)}.reviewitem strong{display:block}.reviewitem small{color:var(--muted)}.empty{text-align:center;padding:25px;color:var(--muted)}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203749;border:1px solid #47718b;padding:10px 15px;border-radius:10px;display:none;z-index:5}.inlinehint{color:var(--muted);font-size:12px;margin-top:8px}@media(max-width:800px){#app{padding:11px}.layout{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.skillgrid,.controls{grid-template-columns:1fr}.panel{padding:14px}.answerrow{flex-direction:column}.answerrow button{width:100%}.practicebottom{align-items:stretch}.practicebottom button{flex:1}.startbar{align-items:stretch;flex-direction:column}}
+</style></head><body><div id="app">
+<header><div><div class="brandline">Adaptive math practice</div><h1>Modular<span>Math</span> <small style="font-size:12px;color:var(--muted)">2.1</small></h1></div><nav><button class="navbtn active" data-view="home">Practice</button><button class="navbtn" data-view="progress">Progress</button><button class="navbtn" data-view="about">How it works</button></nav></header>
+<section id="home" class="view active"><div class="layout"><div class="panel"><div class="brandline">Build a session</div><h2>Choose skills</h2><p class="sub">Select individual skills or use Select all. Your recent performance influences which questions appear.</p><div id="skillgrid" class="skillgrid"></div><div class="startbar"><span class="sub" id="selectedCount">0 skills selected</span><div class="actions"><button id="selectAll">Select all</button><button id="clearAll">Clear</button></div></div></div><aside><div class="panel"><div class="brandline">Session settings</div><h2>Practice mode</h2><div class="modegrid" id="modes"><button class="mode active" data-mode="practice"><b>Practice</b><small>Adaptive, no pressure</small></button><button class="mode" data-mode="set"><b>Problem set</b><small>Fixed question count</small></button><button class="mode" data-mode="timed"><b>Timed</b><small>Beat the clock</small></button><button class="mode" data-mode="streak"><b>Streak</b><small>One miss ends the run</small></button></div><div class="controls"><div class="control"><label for="difficulty">Starting level</label><select id="difficulty"><option value="1">Foundation</option><option value="2" selected>Developing</option><option value="3">Proficient</option><option value="4">Advanced</option></select></div><div class="control"><label id="amountLabel" for="amount">Question target</label><select id="amount"><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="30">30</option></select></div></div><p class="sub" id="modeDescription">Questions adapt to your performance. Finish whenever you're ready.</p><button class="primary" id="start" style="width:100%;margin-top:12px">Start practicing →</button></div><div class="panel"><h3>Overall progress</h3><div class="statgrid"><div class="stat"><strong id="homeAttempts">0</strong><small>Attempts</small></div><div class="stat"><strong id="homeAccuracy">—</strong><small>Accuracy</small></div><div class="stat"><strong id="homeSkills">0</strong><small>Skills tried</small></div><div class="stat"><strong id="homeStreak">0</strong><small>Best streak</small></div></div></div></aside></div></section>
+<section id="practice" class="view"><div class="practicewrap panel"><div class="practop"><div><span class="badge" id="sessionMode">PRACTICE</span><div class="sub" id="sessionCounter">Question 1</div></div><div class="actions"><strong id="timer">00:00</strong><button id="endSession">End session</button></div></div><div class="progress"><i id="sessionProgress"></i></div><div class="questionbox"><div class="qtopic" id="questionTopic"></div><div class="question" id="question">Loading…</div><div class="qcontext" id="questionContext"></div></div><div class="answerrow"><input id="answer" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Answer"><button id="submit" class="primary">Check answer</button></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="practicebottom"><button id="hint">Hint</button><span class="sub" id="streakNow">Streak: 0</span><button id="skip">Skip question</button></div></div><div class="keypad" id="keypad"><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="back">⌫</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-">−</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="/">/</button><button data-k="0">0</button><button data-k=".">.</button><button data-k="clear">C</button><button data-k="enter" class="primary">↵</button></div></section>
+<section id="results" class="view"><div class="panel"><div class="brandline">Session summary</div><h2>Here's how it went</h2><div id="resultStats" class="statgrid" style="margin:15px 0"></div><h3>Skill breakdown</h3><div id="resultBreakdown"></div><h3 style="margin-top:18px">Review missed questions</h3><div id="review"></div><div class="actions" style="margin-top:20px"><button class="primary" id="practiceWeak">Practice missed skills</button><button id="backHome">New session</button></div></div></section>
+<section id="progress" class="view"><div class="layout"><div class="panel"><div class="brandline">Your learning</div><h2>Progress by skill</h2><p class="sub">Mastery is an estimate based on recent answers. A skill becomes more reliable with repeated practice.</p><div id="progressList"></div></div><aside><div class="panel"><h2>All-time stats</h2><div class="statgrid"><div class="stat"><strong id="pAttempts">0</strong><small>Attempts</small></div><div class="stat"><strong id="pAccuracy">—</strong><small>Accuracy</small></div><div class="stat"><strong id="pSessions">0</strong><small>Sessions</small></div><div class="stat"><strong id="pBest">0</strong><small>Best streak</small></div></div><div class="actions" style="margin-top:16px"><button id="export">Export progress</button><button id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" hidden><button id="reset">Reset progress</button></div><p class="inlinehint">Progress stays in this browser. Export a backup before clearing browser data.</p></div></aside></div></section>
+<section id="about" class="view"><div class="panel" style="max-width:850px;margin:auto"><div class="brandline">A better practice loop</div><h2>Practice, understand, improve.</h2><p>Each skill has a dedicated generator and answer rule. Problems are generated from parameters rather than selected from a fixed worksheet. A worked solution and hint are attached to each question.</p><h3>Adaptive practice</h3><p>Correct answers gradually raise a skill's mastery estimate; incorrect answers lower it. Lower-mastery skills are selected more often. Difficulty changes gradually and stays within the level range you choose.</p><h3>Answer checking</h3><p>Equivalent fractions and decimals are accepted for numeric answers. Fraction answers can be entered as 3/4 or 0.75. Enter submits; a correct answer is also detected as you type. For questions asking for an exponent, boundary, or coefficient, enter the requested value.</p><h3>Quality checks</h3><p>The question engine includes a self-test that generates hundreds of sample problems and checks each answer against the generator's solution metadata. This does not replace human review, but helps catch broken generators and invalid answer keys.</p><h3>Privacy</h3><p>Progress is stored locally in this browser. No account or server is required. Use Export progress to back up or move your progress.</p></div></section>
+</div><div id="toast" class="toast" role="status"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), STORE="modularmath2-progress-v3";
+const GROUPS=[
+{topic:"Number & operations",items:[["Addition","Whole-number and signed addition"],["Subtraction","Whole-number and signed subtraction"],["Multiplication","Products and sign rules"],["Division","Exact quotients and signs"],["Order of operations","Parentheses and operation precedence"],["Integers","Positive and negative arithmetic"]]},
+{topic:"Fractions & decimals",items:[["Fraction addition","Like and unlike denominators"],["Fraction subtraction","Subtract and simplify"],["Fraction multiplication","Multiply and simplify"],["Fraction division","Divide using reciprocals"],["Decimals","Decimal arithmetic"],["Mixed numbers","Add and subtract mixed values"]]},
+{topic:"Pre-algebra",items:[["Ratios","Equivalent ratios and unit rates"],["Percentages","Percent of a quantity and percent change"],["Expressions","Evaluate expressions by substitution"],["Exponents","Powers and exponent rules"],["Square roots","Perfect squares and radicals"]]},
+{topic:"Algebra",items:[["One-step equations","Solve using inverse operations"],["Two-step equations","Undo operations in sequence"],["Distributive property","Expand and solve parentheses"],["Variables on both sides","Collect variable terms"],["Linear inequalities","Solve and interpret boundary values"],["Systems of equations","Solve two linear equations"]]},
+{topic:"Geometry & data",items:[["Perimeter","Perimeter of rectangles"],["Area","Rectangle, triangle and circle area"],["Statistics","Mean, median and range"],["Probability","Simple event probability"]]}
+];
+const allSkills=GROUPS.flatMap(g=>g.items.map(x=>x[0]));
+const state={selected:new Set(["Addition","Subtraction","Multiplication","Division"]),mode:"practice",difficulty:2,data:{version:3,attempts:0,correct:0,wrong:0,sessions:0,bestStreak:0,skills:{},recent:[]},session:null};
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE));if(d&&d.version===3&&typeof d.skills==="object")state.data={...state.data,...d,skills:d.skills||{},recent:Array.isArray(d.recent)?d.recent:[]}}catch(e){console.warn("Progress could not be loaded",e)}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state.data))}catch(e){toast("Could not save. Export a backup if possible.")}}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2400)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".navbtn").forEach(v=>v.classList.toggle("active",v.dataset.view===id));if(id==="progress")renderProgress();if(id==="home")renderHome()}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>show(b.dataset.view));
+function renderSkills(){let h="";GROUPS.forEach(g=>{h+='<div style="grid-column:1/-1;margin-top:8px"><strong>'+esc(g.topic)+'</strong></div>';g.items.forEach(x=>{h+='<label class="skill"><input type="checkbox" data-skill="'+esc(x[0])+'" '+(state.selected.has(x[0])?"checked":"")+'><span><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></span></label>'})});$("skillgrid").innerHTML=h;$("selectedCount").textContent=state.selected.size+" skills selected"}
+$("skillgrid").addEventListener("change",e=>{const n=e.target.dataset.skill;if(!n)return;e.target.checked?state.selected.add(n):state.selected.delete(n);$("selectedCount").textContent=state.selected.size+" skills selected"});
+$("selectAll").onclick=()=>{state.selected=new Set(allSkills);renderSkills()};$("clearAll").onclick=()=>{state.selected.clear();renderSkills()};
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));const timed=state.mode==="timed";$("amountLabel").textContent=timed?"Time limit":"Question target";$("modeDescription").textContent=({practice:"Questions adapt to your performance. Finish whenever you're ready.",set:"Complete a fixed number of questions, then review your results.",timed:"Answer as many questions as you can before the clock runs out.",streak:"Build a streak. One incorrect answer or skip ends the run."})[state.mode];$("amount").innerHTML=timed?'<option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option>':'<option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="30">30</option>'});
+function stat(n){return state.data.skills[n]||{attempts:0,correct:0,mastery:.15}}
+function renderHome(){const d=state.data,t=d.correct+d.wrong;$("homeAttempts").textContent=d.attempts;$("homeAccuracy").textContent=t?Math.round(d.correct/t*100)+"%":"—";$("homeSkills").textContent=Object.values(d.skills).filter(s=>s.attempts>0).length;$("homeStreak").textContent=d.bestStreak}
+function renderProgress(){const d=state.data,t=d.correct+d.wrong;$("pAttempts").textContent=d.attempts;$("pAccuracy").textContent=t?Math.round(d.correct/t*100)+"%":"—";$("pSessions").textContent=d.sessions;$("pBest").textContent=d.bestStreak;let h="";allSkills.forEach(n=>{const s=stat(n),p=Math.round((s.mastery||0)*100);h+='<div class="topicrow"><div><strong>'+esc(n)+'</strong><div class="bar"><i style="width:'+p+'%"></i></div><small class="sub">'+(s.attempts||0)+' attempts · '+(s.attempts?Math.round(s.correct/s.attempts*100):0)+'% lifetime accuracy</small></div><span class="badge">'+p+'% mastery</span></div>'});$("progressList").innerHTML=h}
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[rand(0,a.length-1)],gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1},reduce=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return [n/g,d/g]},fracText=r=>r[1]===1?String(r[0]):r[0]+"/"+r[1],sign=n=>n<0?" − "+Math.abs(n):" + "+n;
+function problem(skill,level){const r=(a,b)=>rand(a,b),sgn=()=>Math.random()<.5?-1:1;
+if(skill==="Addition"||skill==="Subtraction"||skill==="Multiplication"||skill==="Division"||skill==="Integers"){let a,b,op=skill==="Addition"?"+":skill==="Subtraction"?"−":skill==="Multiplication"?"×":skill==="Division"?"÷":pick(["+","−","×"]);const max=[12,35,90,180][level-1];a=r(2,max);b=r(2,max);if(skill==="Integers"){a*=sgn();b*=sgn()}if(op==="÷"){b=r(2,level===1?9:20);a=b*r(2,level===1?9:30);if(skill==="Integers"&&Math.random()<.5)a=-a}const ans=op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:a/b;return Q(a+" "+op+" "+b,ans,skill,"Check the operation and signs.",["Apply "+op+" to the two values.","Answer: "+ans])}
+if(skill==="Order of operations"){const a=r(2,9),b=r(2,9),c=r(2,9),d=r(2,5),ans=a+b*c-d;return Q(a+" + "+b+" × "+c+" − "+d,ans,skill,"Multiply before adding or subtracting.",["Multiply: "+b+" × "+c+" = "+b*c,"Then "+a+" + "+b*c+" − "+d+" = "+ans])}
+if(skill.startsWith("Fraction")||skill==="Mixed numbers"){let d1=r(2,level===1?6:12),d2=r(2,level===1?6:12),n1=r(1,level===1?8:20),n2=r(1,level===1?8:20),op=skill==="Fraction addition"?"+":skill==="Fraction subtraction"?"−":skill==="Fraction multiplication"?"×":skill==="Fraction division"?"÷":pick(["+","−"]);if(skill==="Mixed numbers"){n1+=d1*r(1,3);n2+=d2*r(1,3)}let A=reduce(n1,d1),B=reduce(n2,d2),N,D;if(op==="+"){N=A[0]*B[1]+B[0]*A[1];D=A[1]*B[1]}else if(op==="−"){N=A[0]*B[1]-B[0]*A[1];D=A[1]*B[1]}else if(op==="×"){N=A[0]*B[0];D=A[1]*B[1]}else{N=A[0]*B[1];D=A[1]*B[0]}const R=reduce(N,D);return Q(fracText(A)+" "+op+" "+fracText(B),R[0]/R[1],skill,"For addition or subtraction, find a common denominator. For division, multiply by the reciprocal.",["Combine the fractions using the correct operation.","Simplify the result: "+fracText(R)],{answerFormat:"fraction"})}
+if(skill==="Decimals"){const a=r(11,level*120)/10,b=r(11,level*90)/10,op=pick(["+","−","×"]),v=op==="+"?a+b:op==="−"?a-b:a*b,ans=Number(v.toFixed(4));return Q(a.toFixed(1)+" "+op+" "+b.toFixed(1),ans,skill,"Line up decimal places for addition and subtraction.",["Perform the operation.","Result: "+ans])}
+if(skill==="Ratios"){const a=r(2,9),b=r(2,9),k=r(2,level*4+2);return Q("Complete the equivalent ratio: "+a+":"+b+" = "+(a*k)+": ?",b*k,skill,"Find the scale factor from the first term.",["The first term is multiplied by "+k+".","Multiply "+b+" by "+k+": "+b*k])}
+if(skill==="Percentages"){const p=pick([5,10,15,20,25,30,40,50,75]),base=r(2,level*10)*10,ans=base*p/100;return Q("What is "+p+"% of "+base+"?",ans,skill,"Convert the percent to a decimal and multiply.",[p+"% = "+p/100,base+" × "+p/100+" = "+ans])}
+if(skill==="Expressions"){const a=r(2,9),b=r(1,9),x=r(-8,10),ans=a*x-b;return Q("Evaluate "+a+"x − "+b+" when x = "+x,ans,skill,"Substitute the value for x first.",["Replace x: "+a+"("+x+") − "+b,"Calculate: "+ans])}
+if(skill==="Exponents"){const a=r(2,level===1?5:9),p=r(2,level===1?3:5),v=Math.pow(a,p);return Q(a+"^"+p,v,skill,"A power means repeated multiplication.",[Array(p).fill(a).join(" × ")+" = "+v])}
+if(skill==="Square roots"){const a=r(2,level===1?12:30);return Q("√"+(a*a),a,skill,"Find the positive number that multiplied by itself gives the radicand.",[a+" × "+a+" = "+a*a])}
+if(skill==="One-step equations"){const a=r(2,12),x=r(-12,12),op=pick(["+","−","×"]),rhs=op==="+"?x+a:op==="−"?x-a:x*a;return Q("Solve for x: x "+(op==="×"?"× "+a:op+" "+a)+" = "+rhs,x,skill,"Undo the operation applied to x.",["Use the inverse operation on both sides.","x = "+x])}
+if(skill==="Two-step equations"||skill==="Distributive property"||skill==="Variables on both sides"){const a=r(2,level*3+3),b=r(1,12),x=r(-10,10);if(skill==="Distributive property"){const rhs=a*(x+b);return Q(a+"(x + "+b+") = "+rhs,x,skill,"Divide by the outside coefficient, then subtract.",["Divide both sides by "+a+": x + "+b+" = "+rhs/a,"Subtract "+b+": x = "+x])}if(skill==="Variables on both sides"){const c=r(1,a-1),rhs=a*x+b;return Q((a+c)+"x + "+b+" = "+c+"x + "+(rhs+c*x),x,skill,"Collect variable terms on one side.",["Subtract "+c+"x from both sides.","Subtract "+b+" and divide by "+a+".","x = "+x])}const rhs=a*x+b;return Q(a+"x + "+b+" = "+rhs,x,skill,"Subtract the constant, then divide by the coefficient.",["Subtract "+b+": "+a+"x = "+a*x,"Divide by "+a+": x = "+x])}
+if(skill==="Linear inequalities"){const a=r(2,8),x=r(2,15);return Q("Solve "+a+"x ≥ "+(a*x)+". Enter the boundary value.",x,skill,"Divide both sides by the positive coefficient.",["Divide both sides by "+a+".","Boundary value: "+x])}
+if(skill==="Systems of equations"){const x=r(-8,10),y=r(-8,10);return Q("Find x: x + y = "+(x+y)+" and x − y = "+(x-y),x,skill,"Add the equations to eliminate y.",["Add the equations: 2x = "+(2*x),"Divide by 2: x = "+x])}
+if(skill==="Perimeter"){const a=r(3,level*8+8),b=r(3,level*6+6);return Q("A rectangle is "+a+" units long and "+b+" units wide. Find its perimeter.",2*(a+b),skill,"Perimeter is the sum of all side lengths.",["P = 2(length + width)","P = 2("+a+" + "+b+") = "+2*(a+b)])}
+if(skill==="Area"){const kind=pick(["rectangle","triangle","circle"]),a=r(3,level*5+8),b=r(3,level*4+7);if(kind==="circle")return Q("Find the area of a circle with radius "+a+". Use π ≈ 3.14.",Number((3.14*a*a).toFixed(2)),skill,"Area of a circle is πr².",["A = 3.14 × "+a+"²","A ≈ "+(3.14*a*a).toFixed(2)]);const ans=kind==="rectangle"?a*b:a*b/2;return Q("Find the area of a "+kind+" with "+(kind==="rectangle"?"length "+a+" and width "+b:"base "+a+" and height "+b)+".",ans,skill,"Rectangle: length × width. Triangle: base × height ÷ 2.",["Apply the area formula.","Area = "+ans])}
+if(skill==="Statistics"){const vals=Array.from({length:5},()=>r(1,20)),sorted=[...vals].sort((a,b)=>a-b),kind=pick(["mean","median","range"]),ans=kind==="mean"?vals.reduce((a,b)=>a+b,0)/5:kind==="median"?sorted[2]:sorted[4]-sorted[0];return Q("Find the "+kind+" of: "+vals.join(", "),ans,skill,"Sort the list if needed. Mean is sum divided by count.",["Sorted values: "+sorted.join(", "),"The "+kind+" is "+ans])}
+if(skill==="Probability"){const total=r(5,level*5+10),fav=r(1,total-1),rr=reduce(fav,total);return Q("A bag has "+fav+" red counters and "+(total-fav)+" blue counters. What is the probability of red? Give a fraction.",rr[0]/rr[1],skill,"Probability = favorable outcomes ÷ total outcomes.",["Write "+fav+"/"+total+".","Simplify to "+fracText(rr)+"."],{answerFormat:"fraction"})}
+throw new Error("No generator for "+skill)}
+function Q(prompt,answer,skill,hint,steps,extra){return {prompt,answer,skill,hint,steps,format:extra&&extra.answerFormat||"number",tolerance:1e-8}}
+function masteryLevel(n){const s=stat(n);let l=state.difficulty;if(s.attempts>=5){if(s.mastery>.82)l=Math.min(4,l+1);if(s.mastery<.38)l=Math.max(1,l-1)}return Math.max(1,Math.min(4,l))}
+function chooseSkill(){const names=Array.from(state.selected),weights=names.map(n=>{const s=stat(n);return 1.2+(1-(s.mastery||.15))*2.1+(s.attempts<5?.6:0)});let x=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<names.length;i++){x-=weights[i];if(x<=0)return names[i]}return names[0]}
+function makeQuestion(){const n=chooseSkill();return problem(n,masteryLevel(n))}
+function parseAnswer(s){s=s.trim().replace(/−/g,"-").replace(/,/g,"");if(!s)return NaN;const m=s.match(/^([-+]?\d+(?:\.\d+)?)\s*\/\s*([-+]?\d+(?:\.\d+)?)$/);if(m){const d=Number(m[2]);return d?Number(m[1])/d:NaN}if(/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(s))return Number(s);return NaN}
+function isCorrect(raw,p){const a=parseAnswer(raw),b=Number(p.answer);return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=p.tolerance*Math.max(1,Math.abs(b))}
+function start(){if(!state.selected.size){toast("Choose at least one skill.");return}const amount=Number($("amount").value);state.difficulty=Number($("difficulty").value);state.session={mode:state.mode,limit:amount,start:Date.now(),done:0,correct:0,wrong:0,streak:0,best:0,bySkill:{},review:[],locked:false,finished:false};$("sessionMode").textContent=state.mode.toUpperCase();show("practice");nextQuestion();state.session.timer=setInterval(tick,250)}
+function nextQuestion(){const s=state.session;if(!s||s.finished)return;s.locked=false;s.current=makeQuestion();$("questionTopic").textContent=s.current.skill+" · Level "+masteryLevel(s.current.skill);$("question").textContent=s.current.prompt;$("questionContext").textContent=s.current.context||"";$("answer").value="";$("feedback").className="feedback";$("feedback").innerHTML="";$("hint").textContent="Hint";$("sessionCounter").textContent="Question "+(s.done+1)+(s.mode==="set"?" / "+s.limit:"");$("sessionProgress").style.width=s.mode==="set"?Math.min(100,s.done/s.limit*100)+"%":"0%";$("streakNow").textContent="Streak: "+s.streak;$("answer").focus()}
+function tick(){const s=state.session;if(!s||s.finished)return;const elapsed=Math.floor((Date.now()-s.start)/1000);if(s.mode==="timed"){const rem=Math.max(0,s.limit-elapsed);$("timer").textContent=String(Math.floor(rem/60)).padStart(2,"0")+":"+String(rem%60).padStart(2,"0");if(rem<=0)finish()}else $("timer").textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0")}
+function feedback(ok,p,raw){const box=$("feedback");box.className="feedback "+(ok?"good":"bad");box.innerHTML="<strong>"+(ok?"Correct!":"Not quite.")+"</strong> "+(ok?"Good work.":"Correct answer: <b>"+esc(p.answer)+"</b>.")+'<div class="actions" style="margin-top:9px"><button id="solutionToggle">Show worked solution</button></div><div id="solution" class="solution" hidden><ol>'+p.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol></div>';$("solutionToggle").onclick=()=>{const el=$("solution");el.hidden=!el.hidden;$("solutionToggle").textContent=el.hidden?"Show worked solution":"Hide worked solution"}}
+function record(ok,skipped){const s=state.session;if(!s||s.locked||s.finished)return;const p=s.current,raw=$("answer").value.trim();s.locked=true;s.done++;s[ok?"correct":"wrong"]++;s.streak=ok?s.streak+1:0;s.best=Math.max(s.best,s.streak);const st=state.data.skills[p.skill]||{attempts:0,correct:0,mastery:.15};st.attempts++;if(ok)st.correct++;st.mastery=Math.max(0,Math.min(1,st.mastery*.82+(ok?1:0)*.18));state.data.skills[p.skill]=st;state.data.attempts++;if(ok)state.data.correct++;else state.data.wrong++;state.data.bestStreak=Math.max(state.data.bestStreak,s.best);s.bySkill[p.skill]??={correct:0,wrong:0};s.bySkill[p.skill][ok?"correct":"wrong"]++;if(!ok)s.review.push({prompt:p.prompt,answer:p.answer,entered:skipped?"Skipped":raw,skill:p.skill,steps:p.steps});state.data.recent.unshift({skill:p.skill,ok,at:Date.now()});state.data.recent=state.data.recent.slice(0,100);save();renderHome();$("streakNow").textContent="Streak: "+s.streak;feedback(ok,p,raw);if(s.mode==="streak"&&!ok){finish();return}if(s.mode==="set"&&s.done>=s.limit){finish();return}if(s.mode==="practice"&&s.done>=50){finish();return}setTimeout(()=>{if(state.session===s&&!s.finished)nextQuestion()},ok?450:1300)}
+function submit(){const s=state.session;if(!s||s.locked||!$("answer").value.trim())return;if(isCorrect($("answer").value,s.current)){record(true,false);return}record(false,false)}
+function skip(){const s=state.session;if(!s||s.locked)return;record(false,true)}
+function hint(){const s=state.session;if(!s||s.locked)return;const p=s.current,box=$("feedback");box.className="feedback";box.style.display="block";box.innerHTML="<strong>Hint:</strong> "+esc(p.hint)}
+function finish(){const s=state.session;if(!s||s.finished)return;s.finished=true;clearInterval(s.timer);state.data.sessions++;save();const total=s.correct+s.wrong,acc=total?Math.round(s.correct/total*100):0;$("resultStats").innerHTML='<div class="stat"><strong>'+s.correct+'</strong><small>Correct</small></div><div class="stat"><strong>'+s.wrong+'</strong><small>Incorrect</small></div><div class="stat"><strong>'+acc+'%</strong><small>Accuracy</small></div><div class="stat"><strong>'+s.best+'</strong><small>Best streak</small></div>';let h="";Object.entries(s.bySkill).forEach(([n,v])=>{const t=v.correct+v.wrong;h+='<div class="topicrow"><strong>'+esc(n)+'</strong><span>'+v.correct+'/'+t+' · '+Math.round(v.correct/t*100)+'%</span></div>'});$("resultBreakdown").innerHTML=h||'<p class="sub">No questions answered.</p>';$("review").innerHTML=s.review.length?s.review.map(r=>'<div class="reviewitem"><strong>'+esc(r.prompt)+'</strong><small>Your answer: '+esc(r.entered)+' · Correct: '+esc(r.answer)+' · '+esc(r.skill)+'</small><ol>'+r.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol></div>").join(""):'<p class="sub">No missed questions. Excellent work!</p>';show("results");renderHome()}
+$("start").onclick=start;$("submit").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit()}});$("answer").addEventListener("input",()=>{const s=state.session;if(s&&!s.locked&&isCorrect($("answer").value,s.current))record(true,false)});$("hint").onclick=hint;$("skip").onclick=skip;$("endSession").onclick=finish;$("backHome").onclick=()=>show("home");$("practiceWeak").onclick=()=>{const r=state.session?.review||[];if(r.length){state.selected=new Set(r.map(x=>x.skill));renderSkills()}show("home")};
+$("keypad").addEventListener("click",e=>{const k=e.target.dataset.k;if(!k)return;const a=$("answer");if(k==="enter")return submit();if(k==="clear")a.value="";else if(k==="back")a.value=a.value.slice(0,-1);else if(k==="-")a.value=a.value.startsWith("-")?a.value.slice(1):"-"+a.value;else if(k==="/"||k==="."){if(!a.value.includes(k))a.value+=k}else a.value+=k;a.focus();if(state.session&&!state.session.locked&&isCorrect(a.value,state.session.current))record(true,false)});
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(state.data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="modularmath2-progress.json";a.click();URL.revokeObjectURL(url)};
+$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==3||typeof d.skills!=="object"||!Number.isFinite(d.attempts))throw Error("This is not a valid ModularMath 2 backup.");state.data={...state.data,...d};save();renderHome();renderProgress();toast("Progress imported.")}catch(err){toast("Import failed: "+err.message)}e.target.value=""};
+$("reset").onclick=()=>{if(!confirm("Reset all progress saved in this browser? Export a backup first if you might need it."))return;state.data={version:3,attempts:0,correct:0,wrong:0,sessions:0,bestStreak:0,skills:{},recent:[]};save();renderHome();renderProgress();toast("Progress reset.")};
+function selfTest(){const failures=[],counts={};for(const n of allSkills){counts[n]=0;for(let i=0;i<100;i++){try{const p=problem(n,rand(1,4));if(!p||typeof p.prompt!=="string"||!Number.isFinite(p.answer)||!Array.isArray(p.steps)||!p.steps.length)throw Error("Invalid problem shape");if(!isCorrect(String(p.answer),p))throw Error("Generated answer rejected");counts[n]++}catch(e){failures.push(n+": "+e.message)}}}return {passed:failures.length===0,generated:Object.values(counts).reduce((a,b)=>a+b,0),failures,counts}}
+window.modularMath2Diagnostics={selfTest:selfTest,version:3};
+load();renderSkills();renderHome();renderProgress();
 </script></body></html>
